@@ -1,0 +1,32 @@
+name: Build nomad.ip ToolBox
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test LLDP/CDP parsers
+        run: dotnet run --project tests/LinkDiscovery.Tests -c Release
+
+      - name: Publish single-file exe
+        run: >
+          dotnet publish nomad_ip_toolbox_v1/nomad_ip_toolbox_v1/nomad_ip_toolbox_v2.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomad-ip-toolbox-${{ github.sha }}
+          path: publish/*.exe

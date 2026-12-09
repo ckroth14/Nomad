@@ -9,7 +9,7 @@
     <AssemblyName>nomad.ip ToolBox v2</AssemblyName>
     <RootNamespace>NomadIPUtility</RootNamespace>
     <ApplicationIcon>logo-icon.ico</ApplicationIcon>
-    <Version>2.2.14</Version>
+    <Version>2.3.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
