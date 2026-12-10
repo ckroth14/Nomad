@@ -6,10 +6,11 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>nomad.ip ToolBox v2</AssemblyName>
+    <AssemblyName>nomad.ip ToolBox</AssemblyName>
     <RootNamespace>NomadIPUtility</RootNamespace>
     <ApplicationIcon>logo-icon.ico</ApplicationIcon>
-    <Version>2.3.0</Version>
+    <Version>4.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

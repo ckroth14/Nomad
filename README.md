@@ -12,7 +12,7 @@ switch port and use it to:
 
 ## Run it
 
-Download `nomad.ip ToolBox v2.exe` from the latest build (Actions tab > latest run > Artifacts).
+Download `nomad.ip ToolBox.exe` from the latest build (Actions tab > latest run > Artifacts).
 One file, nothing to install. Port Finder also needs [Npcap](https://npcap.com).
 
 ## Port Finder
