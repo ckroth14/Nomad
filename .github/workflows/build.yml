@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -30,3 +33,19 @@ jobs:
         with:
           name: nomad-ip-toolbox-${{ github.sha }}
           path: publish/*.exe
+
+      # One fixed download link per branch: Releases > "Latest build (<branch>)"
+      - name: Update latest-build release
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          TAG="build-${BRANCH//\//-}"
+          cp "publish/nomad.ip ToolBox.exe" "publish/nomad.ip.ToolBox.exe"
+          gh release delete "$TAG" --cleanup-tag -y || true
+          gh release create "$TAG" "publish/nomad.ip.ToolBox.exe" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Latest build ($BRANCH)" \
+            --notes "Built automatically from $BRANCH at ${GITHUB_SHA::7}. Download nomad.ip.ToolBox.exe below and run it."
