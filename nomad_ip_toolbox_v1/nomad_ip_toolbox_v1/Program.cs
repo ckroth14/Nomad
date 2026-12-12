@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -171,6 +172,11 @@ namespace NomadIPUtility
         private readonly TextBox tbLog = new TextBox();
         private readonly Button btnClearLog = new Button();
 
+        // ---------- Admin / install banner (v3) ----------
+        private readonly Panel pnlInstall = new Panel();
+        private readonly Label lblInstall = new Label();
+        private readonly Button btnInstall = new Button();
+
         // ---------- State ----------
         private bool matchActivated = false;
         private bool isReduced = false;
@@ -220,10 +226,61 @@ namespace NomadIPUtility
         private void BuildUI()
         {
             BuildHeader();
+            BuildInstallBanner();
             BuildNetworkStatus();
             BuildStaticSetup();
             BuildToolsLog();
             Reflow();
+        }
+
+        // Shown only when not elevated. Offers to register a scheduled task
+        // that runs the app with highest privileges, so later launches skip UAC.
+        private void BuildInstallBanner()
+        {
+            if (IsRunningAsAdmin()) return;
+
+            pnlInstall.BackColor = Color.FromArgb(255, 200, 50);
+            pnlInstall.Height = 36;
+            pnlInstall.Left = 12;
+            pnlInstall.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(pnlInstall);
+
+            lblInstall.Text = "Not running as admin \u2014 netsh commands will fail.";
+            lblInstall.AutoSize = false;
+            lblInstall.TextAlign = ContentAlignment.MiddleLeft;
+            lblInstall.SetBounds(8, 0, 240, 36);
+            pnlInstall.Controls.Add(lblInstall);
+
+            btnInstall.Text = "Install silent launch";
+            btnInstall.SetBounds(pnlInstall.Width - 152, 4, 144, 28);
+            btnInstall.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnInstall.Click += (_, __) => DoInstall();
+            pnlInstall.Controls.Add(btnInstall);
+        }
+
+        private void DoInstall()
+        {
+            btnInstall.Enabled = false;
+            btnInstall.Text = "Installing...";
+            Log("Registering scheduled task...");
+
+            RegisterScheduledTask();
+            Thread.Sleep(600);
+
+            if (TaskIsRegistered())
+            {
+                Log("Installed. Relaunching...");
+                Thread.Sleep(400);
+                LaunchViaTask();
+                Thread.Sleep(800);
+                Application.Exit();
+            }
+            else
+            {
+                Log("Install cancelled or failed.");
+                btnInstall.Enabled = true;
+                btnInstall.Text = "Install silent launch";
+            }
         }
 
         private void BuildHeader()
@@ -519,7 +576,16 @@ namespace NomadIPUtility
         // ========================= LAYOUT =========================
         private void Reflow()
         {
-            gbStatus.Top = headerPanel.Bottom + Gap;
+            if (pnlInstall.Visible)
+            {
+                pnlInstall.Top = headerPanel.Bottom + Gap;
+                pnlInstall.Width = ClientSize.Width - 24;
+                gbStatus.Top = pnlInstall.Bottom + Gap;
+            }
+            else
+            {
+                gbStatus.Top = headerPanel.Bottom + Gap;
+            }
 
             if (!isReduced)
             {
@@ -858,18 +924,22 @@ namespace NomadIPUtility
         {
             try
             {
-                Process.Start(new ProcessStartInfo
+                // v3: runs netsh directly (app is expected to be elevated)
+                // and waits for it, instead of a UAC prompt per command.
+                using var p = Process.Start(new ProcessStartInfo
                 {
                     FileName = "netsh",
                     Arguments = args,
-                    Verb = "runas",
-                    UseShellExecute = true,
-                    CreateNoWindow = true
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
                 });
+                p?.WaitForExit();
             }
             catch
             {
-                Log("Action cancelled or blocked by UAC.");
+                Log("netsh: failed to execute.");
             }
         }
 
@@ -1028,11 +1098,93 @@ namespace NomadIPUtility
             IntPtr hWnd, IntPtr hWndInsertAfter,
             int X, int Y, int cx, int cy, uint uFlags);
 
+        // ========================= ELEVATION / SCHEDULED TASK (v3) =========================
+        private const string TaskName = "nomad.ip ToolBox v3";
+
+        private static bool IsRunningAsAdmin()
+        {
+            using var id = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+
+        private static bool TaskIsRegistered()
+        {
+            try
+            {
+                using var p = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "schtasks",
+                    Arguments = $"/query /tn \"{TaskName}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                });
+                p?.WaitForExit();
+                return p != null && p.ExitCode == 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // Creates an on-demand task that runs this exe with highest privileges.
+        // Needs one UAC prompt (runas) to create it.
+        private static void RegisterScheduledTask()
+        {
+            string exe = Environment.ProcessPath ?? Application.ExecutablePath;
+            string args = $"/create /tn \"{TaskName}\" /tr \"\\\"{exe}\\\"\" /sc ondemand /rl highest /f";
+            try
+            {
+                using var p = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "schtasks",
+                    Arguments = args,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    CreateNoWindow = true
+                });
+                p?.WaitForExit();
+            }
+            catch
+            {
+            }
+        }
+
+        private static void LaunchViaTask()
+        {
+            try
+            {
+                using var p = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "schtasks",
+                    Arguments = $"/run /tn \"{TaskName}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                });
+                p?.WaitForExit();
+            }
+            catch
+            {
+            }
+        }
+
         // ========================= MAIN =========================
         [STAThread]
         public static void Main()
         {
             Application.EnableVisualStyles();
+
+            // Not elevated but the task exists: relaunch elevated via the task, then exit.
+            if (!IsRunningAsAdmin() && TaskIsRegistered())
+            {
+                LaunchViaTask();
+                return;
+            }
+
             Application.Run(new MainForm());
         }
     }
