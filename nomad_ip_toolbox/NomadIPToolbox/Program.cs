@@ -239,15 +239,16 @@ namespace NomadIPUtility
             headerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(headerPanel);
 
+            // Logo fills the header (less padding) and Zoom keeps it centered
+            // both ways at any window width.
             logoImage.SizeMode = PictureBoxSizeMode.Zoom;
             logoImage.BackColor = Color.Transparent;
-            logoImage.Width = 360;  // was 400 x 80, top 5
-            logoImage.Height = 64;
-            logoImage.Top = 3;
+            logoImage.Dock = DockStyle.Fill;
+            headerPanel.Padding = new Padding(40, 4, 40, 2);
 
             try
             {
-                logoImage.Image = Properties.Resources.Nomad_ip_ToolBox;
+                logoImage.Image = TrimTransparentEdges(Properties.Resources.Nomad_ip_ToolBox);
             }
             catch
             {
@@ -285,7 +286,26 @@ namespace NomadIPUtility
 
         private void CenterHeaderLogo()
         {
-            logoImage.Left = Math.Max(0, (headerPanel.Width - logoImage.Width) / 2);
+            // Docked + Zoom centers the logo; nothing to do.
+        }
+
+        // The logo PNG has more empty space on its left than its right, which
+        // pushed the visible logo off center. Crop to the visible pixels.
+        private static Image TrimTransparentEdges(Image img)
+        {
+            if (img is not Bitmap bmp) return img;
+            int minX = bmp.Width, minY = bmp.Height, maxX = -1, maxY = -1;
+            for (int y = 0; y < bmp.Height; y++)
+                for (int x = 0; x < bmp.Width; x++)
+                    if (bmp.GetPixel(x, y).A > 10)
+                    {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+            if (maxX < 0) return img;
+            return bmp.Clone(new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1), bmp.PixelFormat);
         }
 
         private void BuildNetworkStatus()
