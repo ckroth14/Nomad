@@ -280,6 +280,157 @@ namespace NomadIPUtility
         }
     }
 
+    // ========================= PKTMON (built into Windows) =========================
+    // No install needed: Windows 10 (2004+) and 11 include pktmon.exe. The app
+    // already runs as admin, which pktmon requires. pktmon only writes its log
+    // when stopped, so we capture in short rounds, convert each round to pcapng,
+    // and look for LLDP / CDP frames.
+    public static class PktmonCapture
+    {
+        private const int RoundSeconds = 10;
+        private static readonly string WorkDir = Path.Combine(Path.GetTempPath(), "nomad-portfinder");
+
+        private static string PktmonPath =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "pktmon.exe");
+
+        public static bool IsAvailable() => File.Exists(PktmonPath);
+
+        private static (int code, string output) Run(string args, int timeoutMs = 30000)
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = PktmonPath,
+                Arguments = args,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var p = System.Diagnostics.Process.Start(psi)!;
+            var so = p.StandardOutput.ReadToEndAsync();
+            var se = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(timeoutMs))
+            {
+                try { p.Kill(); } catch { }
+                return (-1, "pktmon timed out");
+            }
+            return (p.ExitCode, (so.Result + se.Result).Trim());
+        }
+
+        // Stops our capture and clears pktmon filters. Safe to call anytime.
+        public static void Cleanup()
+        {
+            try { Run("stop", 15000); } catch { }
+            try { Run("filter remove", 10000); } catch { }
+        }
+
+        public static SwitchPortInfo? Listen(TimeSpan timeout, CancellationToken token)
+        {
+            Directory.CreateDirectory(WorkDir);
+            string etl = Path.Combine(WorkDir, "capture.etl");
+            string pcap = Path.Combine(WorkDir, "capture.pcapng");
+
+            Cleanup(); // a leftover session or filters would block or skew the capture
+
+            // LLDP by EtherType 0x88CC (35020); CDP by its multicast MAC.
+            var f1 = Run("filter add NomadLLDP -d 35020");
+            var f2 = Run("filter add NomadCDP -m 01-00-0C-CC-CC-CC");
+            if (f1.code != 0 || f2.code != 0)
+                Run("filter remove"); // a filter wasn't accepted on this Windows build; capture everything instead
+
+            var until = DateTime.UtcNow + timeout;
+            try
+            {
+                while (DateTime.UtcNow < until)
+                {
+                    token.ThrowIfCancellationRequested();
+                    TryDelete(etl);
+                    TryDelete(pcap);
+
+                    var st = Run($"start --capture --comp nics --pkt-size 0 --file-name \"{etl}\" --file-size 16");
+                    if (st.code != 0)
+                        throw new InvalidOperationException("pktmon could not start: " + FirstLine(st.output));
+
+                    var roundEnd = DateTime.UtcNow + TimeSpan.FromSeconds(RoundSeconds);
+                    if (roundEnd > until) roundEnd = until;
+                    while (DateTime.UtcNow < roundEnd)
+                    {
+                        if (token.IsCancellationRequested) break;
+                        Thread.Sleep(200);
+                    }
+
+                    Run("stop", 20000);
+                    token.ThrowIfCancellationRequested();
+
+                    if (!File.Exists(etl)) continue;
+                    var cv = Run($"etl2pcap \"{etl}\" --out \"{pcap}\"", 30000);
+                    if (!File.Exists(pcap))
+                        throw new InvalidOperationException("This Windows version can't convert captures (needs Windows 10 2004 or newer). " + FirstLine(cv.output));
+
+                    foreach (var frame in PcapngReader.Frames(File.ReadAllBytes(pcap)))
+                    {
+                        var info = DiscoveryParser.Parse(frame, frame.Length);
+                        if (info != null) return info;
+                    }
+                }
+                return null;
+            }
+            finally
+            {
+                Cleanup();
+                TryDelete(etl);
+                TryDelete(pcap);
+            }
+        }
+
+        private static string FirstLine(string s) => (s ?? "").Split('\n').FirstOrDefault()?.Trim() ?? "";
+
+        private static void TryDelete(string path)
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch { }
+        }
+    }
+
+    // Minimal pcapng reader: returns the bytes of each captured frame.
+    public static class PcapngReader
+    {
+        public static IEnumerable<byte[]> Frames(byte[] d)
+        {
+            int p = 0;
+            bool le = true;
+            while (p + 12 <= d.Length)
+            {
+                uint type = U32(d, p, le);
+                if (type == 0x0A0D0D0A) // Section Header: work out byte order
+                {
+                    uint magic = BitConverter.ToUInt32(d, p + 8);
+                    le = magic == 0x1A2B3C4D;
+                    type = U32(d, p, le);
+                }
+                int len = (int)U32(d, p + 4, le);
+                if (len < 12 || p + len > d.Length) yield break;
+
+                if (type == 6 && len >= 32) // Enhanced Packet Block
+                {
+                    int cap = (int)U32(d, p + 20, le);
+                    if (cap > 0 && p + 28 + cap <= d.Length)
+                        yield return d.AsSpan(p + 28, cap).ToArray();
+                }
+                else if (type == 3 && len >= 16) // Simple Packet Block
+                {
+                    int orig = (int)U32(d, p + 8, le);
+                    int cap = Math.Min(orig, len - 16);
+                    if (cap > 0) yield return d.AsSpan(p + 12, cap).ToArray();
+                }
+                p += len;
+            }
+        }
+
+        private static uint U32(byte[] d, int o, bool le) =>
+            le ? BitConverter.ToUInt32(d, o)
+               : (uint)((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]);
+    }
+
     // ========================= WINDOW =========================
     public class PortFinderForm : Form
     {
@@ -392,7 +543,15 @@ namespace NomadIPUtility
             tick.Interval = 250;
             tick.Tick += (_, __) => UpdateCountdown();
 
-            FormClosing += (_, __) => { cts?.Cancel(); tick.Stop(); };
+            FormClosing += (_, __) =>
+            {
+                tick.Stop();
+                if (cts != null && !cts.IsCancellationRequested)
+                {
+                    cts.Cancel();
+                    if (!Npcap.IsInstalled()) PktmonCapture.Cleanup();
+                }
+            };
 
             ShowIdle();
         }
@@ -428,7 +587,8 @@ namespace NomadIPUtility
             bar.Value = 0;
             ShowHint("Finds the switch name, port and VLAN this cable is plugged into, " +
                      "from the switch's LLDP / CDP announcements.\r\n\r\n" +
-                     "Uses the wired adapter picked in the main window.");
+                     "Uses the wired adapter picked in the main window. Nothing to install: " +
+                     "it uses Windows' built-in packet capture (pktmon).");
         }
 
         private void ShowFound(SwitchPortInfo r, double secs)
@@ -475,13 +635,13 @@ namespace NomadIPUtility
         // ---------- Listen ----------
         private async void StartListening()
         {
-            if (!Npcap.IsInstalled())
+            bool useNpcap = Npcap.IsInstalled();
+            if (!useNpcap && !PktmonCapture.IsAvailable())
             {
-                ShowFailed("Npcap is not installed",
-                    "Port Finder needs Npcap, a free Windows capture driver, to read the " +
-                    "switch's announcements.\r\n\r\nInstall it from npcap.com (default options " +
-                    "are fine), then click Listen again.", npcapLink: true);
-                log("Port Finder: Npcap not installed.");
+                ShowFailed("Packet capture not available",
+                    "This Windows doesn't include pktmon (needs Windows 10 2004 or newer, or Windows 11).\r\n\r\n" +
+                    "Installing Npcap from npcap.com also works.", npcapLink: true);
+                log("Port Finder: no pktmon or Npcap.");
                 return;
             }
 
@@ -514,7 +674,8 @@ namespace NomadIPUtility
             startedUtc = DateTime.UtcNow;
             SetButtons(true);
             ShowHint("Waiting for the switch to announce itself (LLDP / CDP).\r\n" +
-                     "Most switches send every 30 s; Cisco CDP every 60 s.");
+                     "Most switches send every 30 s; Cisco CDP every 60 s.\r\n" +
+                     "Results show within about 10 s of the switch sending.");
             UpdateCountdown();
             tick.Start();
             log($"Port Finder: listening on {adapterName} ({ListenSeconds} s)");
@@ -522,7 +683,10 @@ namespace NomadIPUtility
             string id = ni.Id;
             try
             {
-                var result = await Task.Run(() => Npcap.Listen(id, TimeSpan.FromSeconds(ListenSeconds), token), token);
+                var span = TimeSpan.FromSeconds(ListenSeconds);
+                var result = await Task.Run(() => useNpcap
+                    ? Npcap.Listen(id, span, token)
+                    : PktmonCapture.Listen(span, token), token);
                 tick.Stop();
                 if (IsDisposed) return;
 
