@@ -1103,7 +1103,8 @@ namespace NomadIPUtility
             int X, int Y, int cx, int cy, uint uFlags);
 
         // ========================= ELEVATION / SCHEDULED TASK (v3) =========================
-        private const string TaskName = "nomad.ip ToolBox v3";
+        // Follows the exe name, e.g. "nomad.ip ToolBox v3".
+        private static readonly string TaskName = Application.ProductName ?? "nomad.ip ToolBox";
 
         private static bool IsRunningAsAdmin()
         {
