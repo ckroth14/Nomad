@@ -8,11 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- To release a new version, change only this line.
          The exe name, title and scheduled task follow the major number. -->
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <MajorVersion>$([System.Version]::Parse('$(Version)').Major)</MajorVersion>
     <AssemblyName>nomad.ip ToolBox v$(MajorVersion)</AssemblyName>
     <RootNamespace>NomadIPUtility</RootNamespace>
     <ApplicationIcon>logo-icon.ico</ApplicationIcon>
+    <!-- Requires admin (UAC prompt on launch) and declares Windows 10/11
+         support, which controls how Windows scales the window. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
