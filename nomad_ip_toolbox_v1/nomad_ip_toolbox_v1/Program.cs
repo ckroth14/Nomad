@@ -176,6 +176,7 @@ namespace NomadIPUtility
         private readonly Panel pnlInstall = new Panel();
         private readonly Label lblInstall = new Label();
         private readonly Button btnInstall = new Button();
+        private bool InstallBannerShown => pnlInstall.Parent != null;
 
         // ---------- State ----------
         private bool matchActivated = false;
@@ -553,7 +554,8 @@ namespace NomadIPUtility
             if (isReduced)
             {
                 lastFullHeight = Height;
-                int targetClient = headerPanel.Height + Gap + gbStatus.Height + Gap + MarginAll;
+                int bannerSpace = InstallBannerShown ? pnlInstall.Height + Gap : 0;
+                int targetClient = headerPanel.Height + Gap + bannerSpace + gbStatus.Height + Gap + MarginAll;
                 int nonClient = Height - ClientSize.Height;
                 Height = targetClient + nonClient;
                 Log("Reduced view.");
@@ -576,7 +578,9 @@ namespace NomadIPUtility
         // ========================= LAYOUT =========================
         private void Reflow()
         {
-            if (pnlInstall.Visible)
+            // The banner is only added to the form when not admin. An un-added
+            // panel still reports Visible = true, so check Parent instead.
+            if (InstallBannerShown)
             {
                 pnlInstall.Top = headerPanel.Bottom + Gap;
                 pnlInstall.Width = ClientSize.Width - 24;
