@@ -170,6 +170,7 @@ namespace NomadIPUtility
         private readonly Button btnOpenCmd = new Button();
         private readonly Button btnScanNetwork = new Button();
         private readonly Button btnReferenceUI = new Button();
+        private readonly Button btnPortFinder = new Button();
 
         private readonly TextBox tbLog = new TextBox();
         private readonly Button btnClearLog = new Button();
@@ -179,6 +180,7 @@ namespace NomadIPUtility
         private bool isReduced = false;
         private int lastFullHeight = 740;
         private ScannerForm scannerForm;
+        private PortFinderForm portFinderForm;
 
         public MainForm()
         {
@@ -493,6 +495,10 @@ namespace NomadIPUtility
             btnReferenceUI.Click += (_, __) => OpenReferenceUI();
             gbToolsLog.Controls.Add(btnReferenceUI);
 
+            btnPortFinder.Text = "Port Finder";
+            btnPortFinder.Click += (_, __) => OpenPortFinder();
+            gbToolsLog.Controls.Add(btnPortFinder);
+
             btnClearLog.Text = "Clear";
             btnClearLog.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnClearLog.Click += (_, __) =>
@@ -583,13 +589,12 @@ namespace NomadIPUtility
             btnPingRef.SetBounds(btnPingGW.Right + gap, y1, btnW, btnH);
             btnOpenCmd.SetBounds(btnPingRef.Right + gap, y1, 110, btnH);
 
-            int row2W = 130 + gap + 130;
-            int row2X = (gbToolsLog.Width - row2W) / 2;
-
             int y2 = y1 + btnH + 8;
 
-            btnScanNetwork.SetBounds(row2X, y2, 130, btnH);
-            btnReferenceUI.SetBounds(btnScanNetwork.Right + gap, y2, 130, btnH);
+            // Row 2 lines up with row 1: Scan Network | Reference UI | Port Finder
+            btnScanNetwork.SetBounds(row1X, y2, btnW, btnH);
+            btnReferenceUI.SetBounds(btnScanNetwork.Right + gap, y2, btnW, btnH);
+            btnPortFinder.SetBounds(btnReferenceUI.Right + gap, y2, 110, btnH);
 
             btnClearLog.SetBounds(gbToolsLog.Width - 70, y2 + btnH + 8, 55, 24);
 
@@ -1105,6 +1110,32 @@ namespace NomadIPUtility
             }
 
             Log("Scanner opened.");
+        }
+
+        // Opens under Scan Network's default spot (scanner: Left - 400, Top, 400x250),
+        // so both fit to the left of the main window without overlapping.
+        private void OpenPortFinder()
+        {
+            if (portFinderForm == null || portFinderForm.IsDisposed)
+            {
+                portFinderForm = new PortFinderForm(SelectedAdapterFresh, Log);
+                portFinderForm.StartPosition = FormStartPosition.Manual;
+
+                var area = Screen.FromControl(this).WorkingArea;
+                int x = Left - portFinderForm.Width;
+                int y = Top + 250;
+                x = Math.Max(area.Left, Math.Min(x, area.Right - portFinderForm.Width));
+                y = Math.Max(area.Top, Math.Min(y, area.Bottom - portFinderForm.Height));
+                portFinderForm.Location = new Point(x, y);
+
+                portFinderForm.Show(this);
+            }
+            else
+            {
+                portFinderForm.Activate();
+            }
+
+            Log("Port Finder opened.");
         }
 
         private void OpenReferenceUI()
