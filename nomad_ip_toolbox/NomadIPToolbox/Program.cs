@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace NomadIPUtility
 {
@@ -18,17 +19,19 @@ namespace NomadIPUtility
         public string Name { get; }
         public string Id { get; }
         public bool IsConnected { get; }
+        public string Status { get; }
 
-        public AdapterItem(string name, string id, bool isConnected)
+        public AdapterItem(string name, string id, bool isConnected, string status)
         {
             Name = name;
             Id = id;
             IsConnected = isConnected;
+            Status = status;
         }
 
         public override string ToString()
         {
-            return IsConnected ? $"{Name} (connected)" : Name;
+            return $"{Name} ({Status})";
         }
     }
 
@@ -203,6 +206,7 @@ namespace NomadIPUtility
             {
                 LoadAdapters(keepSelection: false);
                 RefreshNetworkStatus(log: false);
+                StartAdapterWatch();
                 UpdateLessMoreButton();
                 CenterHeaderLogo();
                 Log("Ready.");
@@ -298,7 +302,7 @@ namespace NomadIPUtility
             AddLabel(gbStatus, "Adapter", labelLeft, y);
             cbAdapters.SetBounds(boxLeft, y, IpBoxW, 24);
             cbAdapters.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbAdapters.SelectedIndexChanged += (_, __) => RefreshNetworkStatus();
+            cbAdapters.SelectedIndexChanged += (_, __) => RefreshNetworkStatus(log: !suppressAdapterRefreshLog);
             gbStatus.Controls.Add(cbAdapters);
 
             btnDhcp.Text = "Set DHCP";
@@ -589,71 +593,162 @@ namespace NomadIPUtility
         }
 
         // ========================= ADAPTERS =========================
-        private void LoadAdapters(bool keepSelection)
+        // Only real Wi-Fi and Ethernet adapters are listed, plugged in or not.
+        // The list updates on its own when an adapter is added, removed,
+        // connected, disconnected, or gets a new IP (see StartAdapterWatch).
+
+        private static readonly HashSet<NetworkInterfaceType> AllowedAdapterTypes = new HashSet<NetworkInterfaceType>
+        {
+            NetworkInterfaceType.Ethernet,
+            NetworkInterfaceType.GigabitEthernet,
+            NetworkInterfaceType.FastEthernetFx,
+            NetworkInterfaceType.FastEthernetT,
+            NetworkInterfaceType.Wireless80211
+        };
+
+        // Fallback filter, used only when Windows can't tell us whether the
+        // adapter is physical hardware.
+        private static readonly string[] NonPhysicalWords =
+        {
+            "virtual","vmware","virtualbox","hyper-v","loopback","bluetooth","tunnel",
+            "tap-","tap adapter","vpn","wireguard","tailscale","wintun","vethernet",
+            "filter","qos","wfp","packet scheduler","native wifi","wi-fi direct",
+            "npcap","zerotier","fortinet","cisco anyconnect","kernel debug"
+        };
+
+        private const string NetClassKey =
+            @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+        private const int NCF_PHYSICAL = 0x4;
+
+        private static Dictionary<string, bool> physicalCache =
+            new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        // Asks Windows (network adapter registry entries) whether this adapter
+        // is real hardware. Returns null if it can't tell.
+        private static bool? IsPhysicalAdapter(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (physicalCache.TryGetValue(id, out bool cached)) return cached;
+
+            try
+            {
+                using var cls = Registry.LocalMachine.OpenSubKey(NetClassKey);
+                if (cls == null) return null;
+
+                foreach (string sub in cls.GetSubKeyNames())
+                {
+                    using var key = cls.OpenSubKey(sub);
+                    if (key == null) continue;
+                    if (!string.Equals(key.GetValue("NetCfgInstanceId") as string, id, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    int ch = Convert.ToInt32(key.GetValue("Characteristics") ?? 0);
+                    string dev = (key.GetValue("DeviceInstanceID") as string ?? "").ToUpperInvariant();
+                    bool physical = (ch & NCF_PHYSICAL) != 0 ||
+                                    dev.StartsWith("PCI\\") || dev.StartsWith("USB\\") ||
+                                    dev.StartsWith("SD\\") || dev.StartsWith("ACPI\\");
+                    physicalCache[id] = physical;
+                    return physical;
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private static bool IsListedAdapter(NetworkInterface ni)
+        {
+            if (!AllowedAdapterTypes.Contains(ni.NetworkInterfaceType)) return false;
+            if ((ni.Name ?? "").Contains("*")) return false;
+
+            bool? physical = IsPhysicalAdapter(ni.Id);
+            if (physical.HasValue) return physical.Value;
+
+            string desc = (ni.Description ?? "").ToLowerInvariant();
+            string name = (ni.Name ?? "").ToLowerInvariant();
+            return !NonPhysicalWords.Any(x => desc.Contains(x) || name.Contains(x));
+        }
+
+        private static AdapterItem ToAdapterItem(NetworkInterface ni)
+        {
+            bool isUp = ni.OperationalStatus == OperationalStatus.Up;
+            bool wifi = ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
+
+            string status;
+            if (isUp)
+                status = "connected";
+            else if (ni.OperationalStatus == OperationalStatus.Down ||
+                     ni.OperationalStatus == OperationalStatus.NotPresent ||
+                     ni.OperationalStatus == OperationalStatus.LowerLayerDown)
+                status = wifi ? "not connected" : "unplugged";
+            else
+                status = ni.OperationalStatus.ToString().ToLowerInvariant();
+
+            return new AdapterItem(ni.Name ?? "", ni.Id ?? "", isUp, status);
+        }
+
+        private static List<NetworkInterface> GetListedAdapters()
+        {
+            try
+            {
+                return NetworkInterface.GetAllNetworkInterfaces().Where(IsListedAdapter).ToList();
+            }
+            catch
+            {
+                return new List<NetworkInterface>();
+            }
+        }
+
+        // Fingerprint of the adapter list: which adapters, their state, and IPs.
+        // A change means the dropdown or status boxes need updating.
+        private static string AdapterSignature(List<NetworkInterface> adapters)
+        {
+            var parts = adapters.OrderBy(n => n.Id).Select(n =>
+            {
+                string ips = "", gws = "";
+                try
+                {
+                    var p = n.GetIPProperties();
+                    ips = string.Join(",", p.UnicastAddresses
+                        .Where(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        .Select(a => a.Address + "/" + a.IPv4Mask));
+                    gws = string.Join(",", p.GatewayAddresses.Select(g => g.Address));
+                }
+                catch
+                {
+                }
+                return $"{n.Id}|{n.Name}|{n.OperationalStatus}|{ips}|{gws}";
+            });
+            return string.Join(";", parts);
+        }
+
+        private void LoadAdapters(bool keepSelection, bool quiet = false)
         {
             string prevId = "";
             if (keepSelection && cbAdapters.SelectedItem is AdapterItem prev)
                 prevId = prev.Id;
 
-            cbAdapters.Items.Clear();
+            var adapters = GetListedAdapters();
+            lastAdapterSignature = AdapterSignature(adapters);
 
-            var allowedTypes = new HashSet<NetworkInterfaceType>
-            {
-                NetworkInterfaceType.Ethernet,
-                NetworkInterfaceType.GigabitEthernet,
-                NetworkInterfaceType.FastEthernetFx,
-                NetworkInterfaceType.FastEthernetT,
-                NetworkInterfaceType.Wireless80211
-            };
-
-            var list = new List<AdapterItem>();
-
-            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (!allowedTypes.Contains(ni.NetworkInterfaceType)) continue;
-                if ((ni.Name ?? "").Contains("*")) continue;
-
-                string desc = (ni.Description ?? "").ToLowerInvariant();
-                string name = (ni.Name ?? "").ToLowerInvariant();
-
-                string[] bad =
-                {
-                    "virtual","vmware","hyper-v","loopback","bluetooth","tunnel",
-                    "tap","vpn","wireguard","tailscale","wintun","vethernet",
-                    "filter","qos","wfp","packet scheduler","native wifi"
-                };
-
-                if (bad.Any(x => desc.Contains(x) || name.Contains(x))) continue;
-
-                bool isUp = ni.OperationalStatus == OperationalStatus.Up;
-                var props = ni.GetIPProperties();
-
-                bool hasIpv4Bound = props.UnicastAddresses.Any(a =>
-                    a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
-
-                if (!isUp && !hasIpv4Bound) continue;
-
-                bool hasDefaultGateway = props.GatewayAddresses.Any(g =>
-                    g.Address != null &&
-                    g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
-                    !g.Address.ToString().StartsWith("0."));
-
-                bool isConnected = isUp && hasDefaultGateway;
-
-                list.Add(new AdapterItem(ni.Name ?? "", ni.Id ?? "", isConnected));
-            }
-
-            var sorted = list
+            var sorted = adapters
+                .Select(ToAdapterItem)
                 .OrderByDescending(a => a.IsConnected)
                 .ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
+            cbAdapters.BeginUpdate();
+            suppressAdapterRefreshLog = true; // Clear() fires SelectedIndexChanged with nothing selected
+            cbAdapters.Items.Clear();
+            suppressAdapterRefreshLog = false;
             foreach (var a in sorted)
                 cbAdapters.Items.Add(a);
+            cbAdapters.EndUpdate();
 
             if (cbAdapters.Items.Count == 0)
             {
-                Log("No eligible adapters found.");
+                if (!quiet) Log("No Wi-Fi or Ethernet adapters found.");
                 tbCurrentIP.Text = "";
                 tbSubnetMask.Text = "";
                 tbGateway.Text = "";
@@ -674,8 +769,67 @@ namespace NomadIPUtility
                 }
             }
 
+            suppressAdapterRefreshLog = quiet;
             cbAdapters.SelectedIndex = pick;
-            Log($"Adapters loaded: {cbAdapters.Items.Count}");
+            suppressAdapterRefreshLog = false;
+
+            if (!quiet) Log($"Adapters loaded: {cbAdapters.Items.Count}");
+        }
+
+        // ---------- Live updates ----------
+        private string lastAdapterSignature = "";
+        private bool suppressAdapterRefreshLog;
+        private readonly System.Windows.Forms.Timer adapterTimer = new System.Windows.Forms.Timer();
+
+        private void StartAdapterWatch()
+        {
+            // Windows events give an instant update; the 2-second check catches
+            // anything they miss (e.g. an adapter plugged in with no cable).
+            NetworkChange.NetworkAddressChanged += OnNetworkChanged;
+            NetworkChange.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
+
+            adapterTimer.Interval = 2000;
+            adapterTimer.Tick += (_, __) => CheckAdaptersLive();
+            adapterTimer.Start();
+
+            FormClosed += (_, __) =>
+            {
+                adapterTimer.Stop();
+                NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
+                NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
+            };
+        }
+
+        private void OnNetworkChanged(object? sender, EventArgs e) => QueueAdapterCheck();
+        private void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e) => QueueAdapterCheck();
+
+        private void QueueAdapterCheck()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            try { BeginInvoke(new Action(CheckAdaptersLive)); } catch { }
+        }
+
+        private void CheckAdaptersLive()
+        {
+            if (IsDisposed) return;
+            if (cbAdapters.DroppedDown) return; // don't rebuild while the list is open
+
+            var adapters = GetListedAdapters();
+            string sig = AdapterSignature(adapters);
+            if (sig == lastAdapterSignature) return;
+
+            var before = cbAdapters.Items.OfType<AdapterItem>().ToDictionary(a => a.Id, a => a);
+            LoadAdapters(keepSelection: true, quiet: true);
+            var after = cbAdapters.Items.OfType<AdapterItem>().ToDictionary(a => a.Id, a => a);
+
+            foreach (var a in after.Values.Where(a => !before.ContainsKey(a.Id)))
+                Log($"Adapter added: {a.Name} ({a.Status})");
+            foreach (var a in before.Values.Where(a => !after.ContainsKey(a.Id)))
+                Log($"Adapter removed: {a.Name}");
+            foreach (var a in after.Values.Where(a => before.TryGetValue(a.Id, out var b) && b.Status != a.Status))
+                Log($"{a.Name}: {a.Status}");
+
+            RefreshNetworkStatus(log: false);
         }
 
         private NetworkInterface SelectedAdapterFresh()
