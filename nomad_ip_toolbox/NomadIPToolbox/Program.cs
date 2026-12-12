@@ -1651,7 +1651,7 @@ namespace NomadIPUtility
             Controls.Add(lnkWebsite);
             lnkWebsite.Left = (ClientSize.Width - lnkWebsite.PreferredWidth) / 2;
 
-            lnkEmail.Text = "feedback@nomadtools.us";
+            lnkEmail.Text = "info@nomadtools.us";
             lnkEmail.AutoSize = true;
             lnkEmail.Top = 245;
             lnkEmail.LinkClicked += (_, __) =>
@@ -1660,7 +1660,7 @@ namespace NomadIPUtility
                 {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = "mailto:feedback@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + Application.ProductVersion,
+                        FileName = "mailto:info@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + Application.ProductVersion,
                         UseShellExecute = true
                     });
                 }
