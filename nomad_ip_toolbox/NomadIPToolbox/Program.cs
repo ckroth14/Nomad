@@ -177,14 +177,17 @@ namespace NomadIPUtility
         // ---------- State ----------
         private bool matchActivated = false;
         private bool isReduced = false;
-        private int lastFullHeight = 760;
+        private int lastFullHeight = 740;
         private ScannerForm scannerForm;
 
         public MainForm()
         {
             Text = "nomad.ip ToolBox";
+            // Layout is in fixed pixels. Stop WinForms from auto-scaling it
+            // (that made 3.0.1-3.0.3 draw larger than the original 3.0.0).
+            AutoScaleMode = AutoScaleMode.None;
             Width = 460;
-            Height = 760;
+            Height = 740; // was 760; header is 20px shorter
             lastFullHeight = Height;
 
             StartPosition = FormStartPosition.Manual;
@@ -232,15 +235,15 @@ namespace NomadIPUtility
 
         private void BuildHeader()
         {
-            headerPanel.SetBounds(0, 0, ClientSize.Width, 90);
+            headerPanel.SetBounds(0, 0, ClientSize.Width, 70); // was 90
             headerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(headerPanel);
 
             logoImage.SizeMode = PictureBoxSizeMode.Zoom;
             logoImage.BackColor = Color.Transparent;
-            logoImage.Width = 400;
-            logoImage.Height = 80;
-            logoImage.Top = 5;
+            logoImage.Width = 360;  // was 400 x 80, top 5
+            logoImage.Height = 64;
+            logoImage.Top = 3;
 
             try
             {
@@ -1213,6 +1216,7 @@ namespace NomadIPUtility
 
         public ScannerForm(string currentIP, Action<string> logCallback)
         {
+            AutoScaleMode = AutoScaleMode.None;
             this.currentIP = currentIP;
             log = logCallback;
 
@@ -1571,6 +1575,7 @@ namespace NomadIPUtility
 
         public AboutForm()
         {
+            AutoScaleMode = AutoScaleMode.None;
             Text = "About nomad.ip ToolBox";
             Width = 250;
             Height = 375;
