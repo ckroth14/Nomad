@@ -1195,6 +1195,11 @@ namespace NomadIPUtility
         {
             // Admin is required via app.manifest (requireAdministrator),
             // so Windows shows the UAC prompt before this runs.
+
+            // Draw at real screen pixels instead of letting Windows stretch the
+            // window on scaled displays (125%, 150%). Layout is fixed pixels, so
+            // forms also use AutoScaleMode.None. Matches how 3.0.0 looked.
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
             Application.EnableVisualStyles();
             Application.Run(new MainForm());
         }
