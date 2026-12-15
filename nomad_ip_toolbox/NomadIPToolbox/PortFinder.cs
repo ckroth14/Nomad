@@ -456,6 +456,8 @@ namespace NomadIPUtility
         private DateTime startedUtc;
         private string adapterName = "";
         private SwitchPortInfo? lastResult;
+        private bool idle;
+        private readonly System.Windows.Forms.Timer linkTick = new System.Windows.Forms.Timer();
 
         public PortFinderForm(Func<NetworkInterface?> getAdapter, Action<string> logCallback)
         {
@@ -544,8 +546,14 @@ namespace NomadIPUtility
             tick.Interval = 250;
             tick.Tick += (_, __) => UpdateCountdown();
 
+            // While idle, keep the status line in step with the cable.
+            linkTick.Interval = 1000;
+            linkTick.Tick += (_, __) => { if (idle) UpdateIdleStatus(); };
+            linkTick.Start();
+
             FormClosing += (_, __) =>
             {
+                linkTick.Stop();
                 tick.Stop();
                 if (cts != null && !cts.IsCancellationRequested)
                 {
@@ -584,15 +592,31 @@ namespace NomadIPUtility
         private void ShowIdle()
         {
             SetButtons(false);
-            SetStatus(Color.Gray, "Ready");
+            idle = true;
+            UpdateIdleStatus();
             bar.Value = 0;
-            ShowHint("Wired Ethernet required.\r\n\r\n" +
-                     "Plug into the switch port, then click Listen.\r\n" +
-                     "Shows switch, port and VLAN.");
+            ShowHint("1. Connect this computer to the switch port with an Ethernet cable.\r\n\r\n" +
+                     "2. Click Listen.");
+        }
+
+        private void UpdateIdleStatus()
+        {
+            bool connected = false;
+            try
+            {
+                var ni = getAdapter();
+                connected = ni != null
+                    && ni.NetworkInterfaceType != NetworkInterfaceType.Wireless80211
+                    && ni.OperationalStatus == OperationalStatus.Up;
+            }
+            catch { }
+            string text = connected ? "Ready \u2013 Ethernet connected" : "Ready \u2013 waiting for Ethernet";
+            if (lblStatus.Text != text) SetStatus(Color.Gray, text);
         }
 
         private void ShowFound(SwitchPortInfo r, double secs)
         {
+            idle = false;
             lastResult = r;
             SetButtons(false);
             SetStatus(Color.FromArgb(46, 158, 68), $"Found via {r.Protocol} in {secs:0} s");
@@ -618,6 +642,7 @@ namespace NomadIPUtility
 
         private void ShowFailed(string status, string hint, bool npcapLink = false)
         {
+            idle = false;
             SetButtons(false);
             SetStatus(Color.FromArgb(198, 40, 40), status);
             bar.Value = 0;
@@ -667,6 +692,7 @@ namespace NomadIPUtility
                 return;
             }
 
+            idle = false;
             lastResult = null;
             cts = new CancellationTokenSource();
             var token = cts.Token;
@@ -707,6 +733,7 @@ namespace NomadIPUtility
                 tick.Stop();
                 if (IsDisposed) return;
                 ShowIdle();
+                idle = false;
                 SetStatus(Color.Gray, "Stopped");
                 log("Port Finder: stopped.");
             }
