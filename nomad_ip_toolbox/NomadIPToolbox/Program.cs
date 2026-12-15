@@ -1157,32 +1157,45 @@ namespace NomadIPUtility
             }
         }
 
-        private void OpenCommandPromptDocked()
+        private async void OpenCommandPromptDocked()
         {
             try
             {
                 string title = "nomad.ip ToolBox - CMD";
-                string cmdLine = $"/k \"title {title} && cd /d C:\\ && mode con: cols=90 lines=28\"";
+                string cmdArgs = $"/k \"title {title} && cd /d C:\\ && mode con: cols=90 lines=28\"";
 
-                var p = Process.Start(new ProcessStartInfo
-                {
-                    FileName = "cmd.exe",
-                    Arguments = cmdLine,
-                    UseShellExecute = true
-                });
+                // Start cmd in a classic console window (conhost). On Windows 11,
+                // when Windows Terminal is the default, cmd opens as a Terminal tab
+                // we can't find or move, and it often lands behind the toolbox.
+                string conhost = Path.Combine(Environment.SystemDirectory, "conhost.exe");
+                var psi = File.Exists(conhost)
+                    ? new ProcessStartInfo { FileName = conhost, Arguments = "cmd.exe " + cmdArgs, UseShellExecute = true }
+                    : new ProcessStartInfo { FileName = "cmd.exe", Arguments = cmdArgs, UseShellExecute = true };
 
+                var p = Process.Start(psi);
                 Log("Opened CMD at C:\\>.");
-
                 if (p == null) return;
 
+                try { AllowSetForegroundWindow(p.Id); } catch { }
+
+                // Wait for the window without freezing the toolbox.
                 for (int i = 0; i < 40; i++)
                 {
-                    Thread.Sleep(50);
+                    await Task.Delay(50);
                     p.Refresh();
+                    if (p.HasExited) return;
 
-                    if (p.MainWindowHandle != IntPtr.Zero)
+                    IntPtr hwnd = p.MainWindowHandle;
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, "Administrator:  " + title);
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, "Administrator: " + title);
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, title);
+
+                    if (hwnd != IntPtr.Zero)
                     {
-                        DockWindowToRight(p.MainWindowHandle);
+                        DockWindowToRight(hwnd);
                         Log("CMD docked.");
                         break;
                     }
@@ -1198,7 +1211,9 @@ namespace NomadIPUtility
         {
             int x = Left + Width + 10;
             int y = Top;
-            SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_SHOWWINDOW);
+            // Place it to the right and bring it in front of the toolbox.
+            SetWindowPos(hwnd, HWND_TOP, x, y, 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
+            SetForegroundWindow(hwnd);
         }
 
         // ========================= LOG =========================
@@ -1227,6 +1242,16 @@ namespace NomadIPUtility
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOZORDER = 0x0004;
         private const uint SWP_SHOWWINDOW = 0x0040;
+        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool AllowSetForegroundWindow(int dwProcessId);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(
