@@ -1162,7 +1162,7 @@ namespace NomadIPUtility
             try
             {
                 string title = "nomad.ip ToolBox - CMD";
-                string cmdArgs = $"/k \"title {title} && cd /d C:\\ && mode con: cols=90 lines=28\"";
+                string cmdArgs = $"/k \"title {title} && cd /d C:\\ \"";
 
                 // Start cmd in a classic console window (conhost). On Windows 11,
                 // when Windows Terminal is the default, cmd opens as a Terminal tab
@@ -1195,7 +1195,7 @@ namespace NomadIPUtility
 
                     if (hwnd != IntPtr.Zero)
                     {
-                        DockWindowToRight(hwnd);
+                        DockCmdWindow(hwnd);
                         Log("CMD docked.");
                         break;
                     }
@@ -1207,12 +1207,29 @@ namespace NomadIPUtility
             }
         }
 
-        private void DockWindowToRight(IntPtr hwnd)
+        // CMD size. Tall enough to line up with Scan Network (250) + Port Finder (300).
+        private const int CmdWidth = 820;
+        private const int CmdHeight = 550;
+
+        // Puts CMD to the left of the Scan Network / Port Finder column
+        // (which sits at Left - 400). If the screen has no room there,
+        // falls back to the right of the main window.
+        private void DockCmdWindow(IntPtr hwnd)
         {
-            int x = Left + Width + 10;
-            int y = Top;
-            // Place it to the right and bring it in front of the toolbox.
-            SetWindowPos(hwnd, HWND_TOP, x, y, 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
+            var area = Screen.FromControl(this).WorkingArea;
+            int w = Math.Min(CmdWidth, area.Width);
+            int h = Math.Min(CmdHeight, area.Height);
+
+            int x = Left - 400 - 8 - w;
+            if (x < area.Left)
+                x = Right + 8;
+            if (x + w > area.Right)
+                x = Math.Max(area.Left, area.Right - w);
+
+            int y = Math.Max(area.Top, Math.Min(Top, area.Bottom - h));
+
+            // Place and size it, and bring it in front of the toolbox.
+            SetWindowPos(hwnd, HWND_TOP, x, y, w, h, SWP_SHOWWINDOW);
             SetForegroundWindow(hwnd);
         }
 
