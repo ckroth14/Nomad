@@ -44,73 +44,66 @@ namespace NomadIPUtility
 
     public static class OuiLookup
     {
-        private static readonly Dictionary<string, string> Vendors = new Dictionary<string, string>
+        // Prefix (hex, no separators) -> brand. 6 hex = 24-bit OUI,
+        // 7 = 28-bit block, 9 = 36-bit block. Loaded from the embedded
+        // shared/oui/vendors.csv the first time it's needed.
+        private static readonly Lazy<Dictionary<string, string>> Vendors =
+            new Lazy<Dictionary<string, string>>(Load);
+
+        private static Dictionary<string, string> Load()
         {
-            // AXIS
-            { "00:1A:79", "Axis" },
-            { "AC:CC:8E", "Axis" },
-            { "B8:A4:4F", "Axis" },
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                using var stream = typeof(OuiLookup).Assembly
+                    .GetManifestResourceStream("NomadIPUtility.vendors.csv");
+                if (stream == null) return map;
+                using var reader = new StreamReader(stream);
+                string? line;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (line.Length == 0 || line[0] == '#' || line.StartsWith("prefix,")) continue;
+                    int c1 = line.IndexOf(',');
+                    if (c1 <= 0) continue;
+                    int c2 = line.IndexOf(',', c1 + 1);
+                    string prefix = Normalize(line.Substring(0, c1));
+                    string brand = (c2 > c1 ? line.Substring(c1 + 1, c2 - c1 - 1) : line.Substring(c1 + 1)).Trim();
+                    if (prefix.Length >= 6 && brand.Length > 0)
+                        map[prefix] = brand;
+                }
+            }
+            catch
+            {
+                // A broken list should never stop a scan; vendors show "Unknown".
+            }
+            return map;
+        }
 
-            // HIKVISION
-            { "3C:5A:B4", "Hikvision" },
-            { "44:19:B6", "Hikvision" },
-            { "C0:56:27", "Hikvision" },
-
-            // DAHUA
-            { "BC:5F:F4", "Dahua" },
-            { "90:02:A9", "Dahua" },
-            { "4C:11:BF", "Dahua" },
-
-            // HANWHA / WISENET
-            { "00:09:18", "Hanwha" },
-            { "00:16:6C", "Hanwha" },
-            { "D8:EB:97", "Hanwha" },
-
-            // UBIQUITI
-            { "24:A4:3C", "Ubiquiti" },
-            { "F0:9F:C2", "Ubiquiti" },
-            { "78:8A:20", "Ubiquiti" },
-
-            // CISCO
-            { "00:1B:54", "Cisco" },
-            { "00:25:9C", "Cisco" },
-            { "F4:CE:46", "Cisco" },
-
-            // TP-LINK
-            { "50:C7:BF", "TP-Link" },
-            { "AC:84:C6", "TP-Link" },
-            { "18:D6:C7", "TP-Link" },
-
-            // NETGEAR
-            { "A0:40:A0", "Netgear" },
-            { "C0:3F:0E", "Netgear" },
-
-            // COMPUTERS / COMMON DEVICES
-            { "3C:97:0E", "Intel" },
-            { "F8:59:71", "Intel" },
-            { "D8:30:62", "Apple" },
-            { "F0:18:98", "Apple" },
-            { "F0:25:B7", "Samsung" },
-            { "64:BC:0C", "Samsung" },
-            { "BC:83:85", "Microsoft" },
-            { "B8:27:EB", "Raspberry Pi" },
-            { "DC:A6:32", "Raspberry Pi" },
-
-            // GL.iNet / nomad.poe
-            { "94:83:C4", "nomad.poe" }
-        };
+        private static string Normalize(string s)
+        {
+            var sb = new System.Text.StringBuilder(12);
+            foreach (char ch in s)
+                if (Uri.IsHexDigit(ch)) sb.Append(char.ToUpperInvariant(ch));
+            return sb.ToString();
+        }
 
         public static string GetVendor(string mac)
         {
-            if (string.IsNullOrWhiteSpace(mac) || mac.Length < 8)
+            if (string.IsNullOrWhiteSpace(mac))
                 return "Unknown";
 
-            string prefix = mac.Trim().Replace("-", ":").ToUpperInvariant();
+            string hex = Normalize(mac);
+            if (hex.Length < 6)
+                return "Unknown";
 
-            if (prefix.Length >= 8)
-                prefix = prefix.Substring(0, 8);
-
-            return Vendors.TryGetValue(prefix, out string vendor) ? vendor : "Unknown";
+            var map = Vendors.Value;
+            // Longest match first: 36-bit, then 28-bit, then 24-bit.
+            foreach (int len in new[] { 9, 7, 6 })
+            {
+                if (hex.Length >= len && map.TryGetValue(hex.Substring(0, len), out string? vendor))
+                    return vendor;
+            }
+            return "Unknown";
         }
     }
 
