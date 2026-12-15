@@ -44,73 +44,66 @@ namespace NomadIPUtility
 
     public static class OuiLookup
     {
-        private static readonly Dictionary<string, string> Vendors = new Dictionary<string, string>
+        // Prefix (hex, no separators) -> brand. 6 hex = 24-bit OUI,
+        // 7 = 28-bit block, 9 = 36-bit block. Loaded from the embedded
+        // shared/oui/vendors.csv the first time it's needed.
+        private static readonly Lazy<Dictionary<string, string>> Vendors =
+            new Lazy<Dictionary<string, string>>(Load);
+
+        private static Dictionary<string, string> Load()
         {
-            // AXIS
-            { "00:1A:79", "Axis" },
-            { "AC:CC:8E", "Axis" },
-            { "B8:A4:4F", "Axis" },
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                using var stream = typeof(OuiLookup).Assembly
+                    .GetManifestResourceStream("NomadIPUtility.vendors.csv");
+                if (stream == null) return map;
+                using var reader = new StreamReader(stream);
+                string? line;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (line.Length == 0 || line[0] == '#' || line.StartsWith("prefix,")) continue;
+                    int c1 = line.IndexOf(',');
+                    if (c1 <= 0) continue;
+                    int c2 = line.IndexOf(',', c1 + 1);
+                    string prefix = Normalize(line.Substring(0, c1));
+                    string brand = (c2 > c1 ? line.Substring(c1 + 1, c2 - c1 - 1) : line.Substring(c1 + 1)).Trim();
+                    if (prefix.Length >= 6 && brand.Length > 0)
+                        map[prefix] = brand;
+                }
+            }
+            catch
+            {
+                // A broken list should never stop a scan; vendors show "Unknown".
+            }
+            return map;
+        }
 
-            // HIKVISION
-            { "3C:5A:B4", "Hikvision" },
-            { "44:19:B6", "Hikvision" },
-            { "C0:56:27", "Hikvision" },
-
-            // DAHUA
-            { "BC:5F:F4", "Dahua" },
-            { "90:02:A9", "Dahua" },
-            { "4C:11:BF", "Dahua" },
-
-            // HANWHA / WISENET
-            { "00:09:18", "Hanwha" },
-            { "00:16:6C", "Hanwha" },
-            { "D8:EB:97", "Hanwha" },
-
-            // UBIQUITI
-            { "24:A4:3C", "Ubiquiti" },
-            { "F0:9F:C2", "Ubiquiti" },
-            { "78:8A:20", "Ubiquiti" },
-
-            // CISCO
-            { "00:1B:54", "Cisco" },
-            { "00:25:9C", "Cisco" },
-            { "F4:CE:46", "Cisco" },
-
-            // TP-LINK
-            { "50:C7:BF", "TP-Link" },
-            { "AC:84:C6", "TP-Link" },
-            { "18:D6:C7", "TP-Link" },
-
-            // NETGEAR
-            { "A0:40:A0", "Netgear" },
-            { "C0:3F:0E", "Netgear" },
-
-            // COMPUTERS / COMMON DEVICES
-            { "3C:97:0E", "Intel" },
-            { "F8:59:71", "Intel" },
-            { "D8:30:62", "Apple" },
-            { "F0:18:98", "Apple" },
-            { "F0:25:B7", "Samsung" },
-            { "64:BC:0C", "Samsung" },
-            { "BC:83:85", "Microsoft" },
-            { "B8:27:EB", "Raspberry Pi" },
-            { "DC:A6:32", "Raspberry Pi" },
-
-            // GL.iNet / nomad.poe
-            { "94:83:C4", "nomad.poe" }
-        };
+        private static string Normalize(string s)
+        {
+            var sb = new System.Text.StringBuilder(12);
+            foreach (char ch in s)
+                if (Uri.IsHexDigit(ch)) sb.Append(char.ToUpperInvariant(ch));
+            return sb.ToString();
+        }
 
         public static string GetVendor(string mac)
         {
-            if (string.IsNullOrWhiteSpace(mac) || mac.Length < 8)
+            if (string.IsNullOrWhiteSpace(mac))
                 return "Unknown";
 
-            string prefix = mac.Trim().Replace("-", ":").ToUpperInvariant();
+            string hex = Normalize(mac);
+            if (hex.Length < 6)
+                return "Unknown";
 
-            if (prefix.Length >= 8)
-                prefix = prefix.Substring(0, 8);
-
-            return Vendors.TryGetValue(prefix, out string vendor) ? vendor : "Unknown";
+            var map = Vendors.Value;
+            // Longest match first: 36-bit, then 28-bit, then 24-bit.
+            foreach (int len in new[] { 9, 7, 6 })
+            {
+                if (hex.Length >= len && map.TryGetValue(hex.Substring(0, len), out string? vendor))
+                    return vendor;
+            }
+            return "Unknown";
         }
     }
 
@@ -1164,32 +1157,45 @@ namespace NomadIPUtility
             }
         }
 
-        private void OpenCommandPromptDocked()
+        private async void OpenCommandPromptDocked()
         {
             try
             {
                 string title = "nomad.ip ToolBox - CMD";
-                string cmdLine = $"/k \"title {title} && cd /d C:\\ && mode con: cols=90 lines=28\"";
+                string cmdArgs = $"/k \"title {title} && cd /d C:\\ \"";
 
-                var p = Process.Start(new ProcessStartInfo
-                {
-                    FileName = "cmd.exe",
-                    Arguments = cmdLine,
-                    UseShellExecute = true
-                });
+                // Start cmd in a classic console window (conhost). On Windows 11,
+                // when Windows Terminal is the default, cmd opens as a Terminal tab
+                // we can't find or move, and it often lands behind the toolbox.
+                string conhost = Path.Combine(Environment.SystemDirectory, "conhost.exe");
+                var psi = File.Exists(conhost)
+                    ? new ProcessStartInfo { FileName = conhost, Arguments = "cmd.exe " + cmdArgs, UseShellExecute = true }
+                    : new ProcessStartInfo { FileName = "cmd.exe", Arguments = cmdArgs, UseShellExecute = true };
 
+                var p = Process.Start(psi);
                 Log("Opened CMD at C:\\>.");
-
                 if (p == null) return;
 
+                try { AllowSetForegroundWindow(p.Id); } catch { }
+
+                // Wait for the window without freezing the toolbox.
                 for (int i = 0; i < 40; i++)
                 {
-                    Thread.Sleep(50);
+                    await Task.Delay(50);
                     p.Refresh();
+                    if (p.HasExited) return;
 
-                    if (p.MainWindowHandle != IntPtr.Zero)
+                    IntPtr hwnd = p.MainWindowHandle;
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, "Administrator:  " + title);
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, "Administrator: " + title);
+                    if (hwnd == IntPtr.Zero)
+                        hwnd = FindWindow(null, title);
+
+                    if (hwnd != IntPtr.Zero)
                     {
-                        DockWindowToRight(p.MainWindowHandle);
+                        DockCmdWindow(hwnd);
                         Log("CMD docked.");
                         break;
                     }
@@ -1201,11 +1207,30 @@ namespace NomadIPUtility
             }
         }
 
-        private void DockWindowToRight(IntPtr hwnd)
+        // CMD size. Tall enough to line up with Scan Network (250) + Port Finder (300).
+        private const int CmdWidth = 820;
+        private const int CmdHeight = 550;
+
+        // Puts CMD to the left of the Scan Network / Port Finder column
+        // (which sits at Left - 400). If the screen has no room there,
+        // falls back to the right of the main window.
+        private void DockCmdWindow(IntPtr hwnd)
         {
-            int x = Left + Width + 10;
-            int y = Top;
-            SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_SHOWWINDOW);
+            var area = Screen.FromControl(this).WorkingArea;
+            int w = Math.Min(CmdWidth, area.Width);
+            int h = Math.Min(CmdHeight, area.Height);
+
+            int x = Left - 400 - 8 - w;
+            if (x < area.Left)
+                x = Right + 8;
+            if (x + w > area.Right)
+                x = Math.Max(area.Left, area.Right - w);
+
+            int y = Math.Max(area.Top, Math.Min(Top, area.Bottom - h));
+
+            // Place and size it, and bring it in front of the toolbox.
+            SetWindowPos(hwnd, HWND_TOP, x, y, w, h, SWP_SHOWWINDOW);
+            SetForegroundWindow(hwnd);
         }
 
         // ========================= LOG =========================
@@ -1234,6 +1259,16 @@ namespace NomadIPUtility
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOZORDER = 0x0004;
         private const uint SWP_SHOWWINDOW = 0x0040;
+        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool AllowSetForegroundWindow(int dwProcessId);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindow(string? lpClassName, string lpWindowName);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(
@@ -1623,6 +1658,9 @@ namespace NomadIPUtility
     {
         private readonly Label lblName = new Label();
         private readonly Label lblVersion = new Label();
+
+        // ProductVersion can carry "+<git hash>"; show only the plain number.
+        private static string ShortVersion => Application.ProductVersion.Split('+')[0];
         private readonly Label lblBuild = new Label();
         private readonly LinkLabel lnkWebsite = new LinkLabel();
         private readonly LinkLabel lnkEmail = new LinkLabel();
@@ -1669,7 +1707,7 @@ namespace NomadIPUtility
             Controls.Add(lblName);
             lblName.Left = (ClientSize.Width - lblName.PreferredWidth) / 2;
 
-            lblVersion.Text = "Version " + Application.ProductVersion;
+            lblVersion.Text = "Version " + ShortVersion;
             lblVersion.AutoSize = true;
             lblVersion.Top = 185;
             Controls.Add(lblVersion);
@@ -1711,7 +1749,7 @@ namespace NomadIPUtility
                 {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = "mailto:info@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + Application.ProductVersion,
+                        FileName = "mailto:info@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + ShortVersion,
                         UseShellExecute = true
                     });
                 }

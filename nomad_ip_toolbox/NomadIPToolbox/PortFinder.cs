@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -456,6 +456,8 @@ namespace NomadIPUtility
         private DateTime startedUtc;
         private string adapterName = "";
         private SwitchPortInfo? lastResult;
+        private bool idle;
+        private readonly System.Windows.Forms.Timer linkTick = new System.Windows.Forms.Timer();
 
         public PortFinderForm(Func<NetworkInterface?> getAdapter, Action<string> logCallback)
         {
@@ -501,6 +503,7 @@ namespace NomadIPUtility
 
             lblStatus.SetBounds(28, 50, ClientSize.Width - 40, 20);
             lblStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblStatus.AutoEllipsis = true;
             Controls.Add(lblStatus);
 
             bar.SetBounds(12, 74, ClientSize.Width - 24, 6);
@@ -543,8 +546,14 @@ namespace NomadIPUtility
             tick.Interval = 250;
             tick.Tick += (_, __) => UpdateCountdown();
 
+            // While idle, keep the status line in step with the cable.
+            linkTick.Interval = 1000;
+            linkTick.Tick += (_, __) => { if (idle) UpdateIdleStatus(); };
+            linkTick.Start();
+
             FormClosing += (_, __) =>
             {
+                linkTick.Stop();
                 tick.Stop();
                 if (cts != null && !cts.IsCancellationRequested)
                 {
@@ -583,19 +592,34 @@ namespace NomadIPUtility
         private void ShowIdle()
         {
             SetButtons(false);
-            SetStatus(Color.Gray, "Ready - plug into the switch port, then click Listen");
+            idle = true;
+            UpdateIdleStatus();
             bar.Value = 0;
-            ShowHint("Finds the switch name, port and VLAN this cable is plugged into, " +
-                     "from the switch's LLDP / CDP announcements.\r\n\r\n" +
-                     "Uses the wired adapter picked in the main window. Nothing to install: " +
-                     "it uses Windows' built-in packet capture (pktmon).");
+            ShowHint("1. Connect this computer to the switch port with an Ethernet cable.\r\n\r\n" +
+                     "2. Click Listen.");
+        }
+
+        private void UpdateIdleStatus()
+        {
+            bool connected = false;
+            try
+            {
+                var ni = getAdapter();
+                connected = ni != null
+                    && ni.NetworkInterfaceType != NetworkInterfaceType.Wireless80211
+                    && ni.OperationalStatus == OperationalStatus.Up;
+            }
+            catch { }
+            string text = connected ? "Ready \u2013 Ethernet connected" : "Ready \u2013 waiting for Ethernet";
+            if (lblStatus.Text != text) SetStatus(Color.Gray, text);
         }
 
         private void ShowFound(SwitchPortInfo r, double secs)
         {
+            idle = false;
             lastResult = r;
             SetButtons(false);
-            SetStatus(Color.FromArgb(46, 158, 68), $"Found via {r.Protocol} in {secs:0} s - {adapterName}");
+            SetStatus(Color.FromArgb(46, 158, 68), $"Found via {r.Protocol} in {secs:0} s");
             bar.Value = bar.Maximum;
 
             lblHint.Visible = false;
@@ -618,6 +642,7 @@ namespace NomadIPUtility
 
         private void ShowFailed(string status, string hint, bool npcapLink = false)
         {
+            idle = false;
             SetButtons(false);
             SetStatus(Color.FromArgb(198, 40, 40), status);
             bar.Value = 0;
@@ -629,7 +654,7 @@ namespace NomadIPUtility
             double secs = (DateTime.UtcNow - startedUtc).TotalSeconds;
             int left = Math.Max(0, ListenSeconds - (int)secs);
             bar.Value = Math.Min(bar.Maximum, (int)secs);
-            SetStatus(Color.FromArgb(232, 164, 0), $"Listening on {adapterName}... {left}s left");
+            SetStatus(Color.FromArgb(232, 164, 0), $"Listening... {left}s left");
         }
 
         // ---------- Listen ----------
@@ -639,8 +664,7 @@ namespace NomadIPUtility
             if (!useNpcap && !PktmonCapture.IsAvailable())
             {
                 ShowFailed("Packet capture not available",
-                    "This Windows doesn't include pktmon (needs Windows 10 2004 or newer, or Windows 11).\r\n\r\n" +
-                    "Installing Npcap from npcap.com also works.", npcapLink: true);
+                    "Needs Windows 10 (2004+) or Windows 11.\r\nOr install Npcap.", npcapLink: true);
                 log("Port Finder: no pktmon or Npcap.");
                 return;
             }
@@ -648,7 +672,7 @@ namespace NomadIPUtility
             var ni = getAdapter();
             if (ni == null)
             {
-                ShowFailed("No adapter selected", "Pick your Ethernet adapter in the main window.");
+                ShowFailed("No adapter selected", "Pick the Ethernet adapter in the main window.");
                 return;
             }
 
@@ -656,26 +680,26 @@ namespace NomadIPUtility
 
             if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
             {
-                ShowFailed("Wi-Fi can't see switch ports",
-                    "Pick a wired (Ethernet) adapter in the main window and plug it into the switch port.");
+                ShowFailed("Wired Ethernet required",
+                    "Wi-Fi can't see switch ports.\r\nPick the Ethernet adapter in the main window.");
                 return;
             }
 
             if (ni.OperationalStatus != OperationalStatus.Up)
             {
-                ShowFailed($"{adapterName} is unplugged",
-                    "Plug the cable into the switch port, wait for the link light, then click Listen.");
+                ShowFailed("Cable unplugged",
+                    "Plug into the switch port.\r\nWait for the link light, then click Listen.");
                 return;
             }
 
+            idle = false;
             lastResult = null;
             cts = new CancellationTokenSource();
             var token = cts.Token;
             startedUtc = DateTime.UtcNow;
             SetButtons(true);
-            ShowHint("Waiting for the switch to announce itself (LLDP / CDP).\r\n" +
-                     "Most switches send every 30 s; Cisco CDP every 60 s.\r\n" +
-                     "Results show within about 10 s of the switch sending.");
+            ShowHint("Waiting for the switch (LLDP / CDP).\r\n" +
+                     "Can take up to 60 s.");
             UpdateCountdown();
             tick.Start();
             log($"Port Finder: listening on {adapterName} ({ListenSeconds} s)");
@@ -696,11 +720,11 @@ namespace NomadIPUtility
                 }
                 else
                 {
-                    ShowFailed($"Nothing heard in {ListenSeconds} s - {adapterName}",
+                    ShowFailed($"Nothing heard in {ListenSeconds} s",
                         "No LLDP or CDP from the switch.\r\n" +
-                        "• Check the cable is in a switch port, not a camera\r\n" +
-                        "• LLDP/CDP may be turned off on the switch\r\n" +
-                        "• Click Listen to try again");
+                        "• Cable in a switch port?\r\n" +
+                        "• LLDP/CDP may be off on the switch\r\n" +
+                        "• Click Listen to retry");
                     log($"Port Finder: nothing heard on {adapterName}.");
                 }
             }
@@ -709,6 +733,7 @@ namespace NomadIPUtility
                 tick.Stop();
                 if (IsDisposed) return;
                 ShowIdle();
+                idle = false;
                 SetStatus(Color.Gray, "Stopped");
                 log("Port Finder: stopped.");
             }

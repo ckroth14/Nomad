@@ -1,0 +1,581 @@
+# Nomad MAC vendor list. Built from the IEEE OUI registry (via Wireshark manuf-data.c).
+# prefix: 6 hex = 24-bit OUI, 7 = 28-bit (MA-M), 9 = 36-bit (MA-S). Longest match wins.
+prefix,brand,category,ieee_name
+94:83:C4,nomad.poe,Nomad,GL Technologies (Hong Kong) Limited
+00:0F:7C,ACTi,Camera,ACTi Corporation
+00:65:1E,Amcrest,Camera,Amcrest Technologies
+34:46:63:2,Amcrest,Camera,Amcrest Technologies
+9C:8E:CD,Amcrest,Camera,Amcrest Technologies
+A0:60:32,Amcrest,Camera,Amcrest Technologies
+00:1A:07,Arecont Vision,Camera,Arecont Vision
+00:50:C2:3B:6,Arecont Vision,Camera,Arecont Vision
+A0:C2:DE,Arecont Vision,Camera,Costar Video Systems
+00:18:85,Avigilon,Camera,Motorola Solutions Inc.
+00:1F:92,Avigilon,Camera,Motorola Solutions Inc.
+70:1A:D5,Avigilon,Camera,Avigilon Alta
+00:40:8C,Axis,Camera,Axis Communications AB
+AC:CC:8E,Axis,Camera,Axis Communications AB
+B8:A4:4F,Axis,Camera,Axis Communications AB
+E8:27:25,Axis,Camera,Axis Communications AB
+00:01:31,Bosch,Camera,"Bosch Security Systems, Inc."
+00:04:63,Bosch,Camera,Bosch Security Systems
+50:FA:CB:9,Bosch,Camera,Bosch Security Systems
+08:ED:ED,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+14:A7:8B,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+20:2C:05,Dahua,Camera,"Zhejiang Dahua Zhilian Co.,Ltd"
+24:52:6A,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+30:DD:AA,Dahua,Camera,"Zhejiang Dahua Technologyco.,Ltd"
+38:AF:29,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+3C:E3:6B,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+3C:EF:8C,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+40:12:33,Dahua,Camera,"Zhejiang Dahua Technologyco.,Ltd"
+40:7A:A4,Dahua,Camera,"Zhejiang Dahua Technologyco.,Ltd"
+4C:11:BF,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+4C:99:E8,Dahua,Camera,"Zhejiang Dahua Technologyco.,Ltd"
+5C:F5:1A,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+64:FD:29,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+6C:1C:71,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+74:C9:29,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+8C:E9:B4,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+90:02:A9,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+98:F9:CC,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+9C:14:63,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+A0:BD:1D,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+A8:CA:87,Dahua,Camera,"Zhejiang Dahua Zhilian Co.,Ltd"
+B4:4C:3B,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+BC:32:5F,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+C0:39:5A,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+C4:AA:C4,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+D4:43:0E,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+E0:2E:FE,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+E0:50:8B,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+E4:24:6C,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+F4:B1:C2,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+F8:CE:07,Dahua,Camera,"Zhejiang Dahua Technologyco.,Ltd"
+FC:5F:49,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+FC:B6:9D,Dahua,Camera,"Zhejiang Dahua Technology Co., Ltd."
+A8:DC:5A,Digital Watchdog,Camera,Digital Watchdog
+64:33:B5:4,Eagle Eye,Camera,"Eagle Eye Networks, Inc"
+00:1B:D8,FLIR,Camera,FLIR Systems Inc
+00:40:7F,FLIR,Camera,FLIR Systems
+00:50:C2:BE:7,Genetec,Camera,Genetec Inc.
+00:BF:15,Genetec,Camera,Genetec Inc.
+0C:BF:15,Genetec,Camera,Genetec Inc.
+00:13:E2,GeoVision,Camera,GeoVision Inc.
+00:09:18,Hanwha (Wisenet),Camera,"Samsung Techwin Co.,Ltd"
+44:B4:23,Hanwha (Wisenet),Camera,Hanwha Vision Vietnam Company Limited
+E4:30:22,Hanwha (Wisenet),Camera,Hanwha Vision VietNam
+00:BC:99,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+04:03:12,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+04:EE:CD,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+08:3B:C1,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+08:54:11,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+08:A1:89,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+08:CC:81,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+0C:75:D2,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+10:12:FB,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+18:68:CB,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+18:80:25,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+24:0F:9B,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+24:28:FD,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+24:32:AE,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+24:48:45,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+24:B1:05,Hikvision,Camera,Prama Hikvision India Private Limited
+28:57:BE,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+2C:A5:9C,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+34:09:62,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+3C:1B:F8,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+40:AC:BF,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+40:B5:70,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+44:19:B6,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+44:47:CC,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+44:A6:42,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+48:78:5B,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+4C:1F:86,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+4C:62:DF,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+4C:BD:8F,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+4C:F5:DC,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+50:E5:38,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+54:8C:81,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+54:C4:15,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+58:03:FB,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+58:50:ED,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+5C:34:5B,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+64:DB:8B,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+68:6D:BC,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+74:3F:C2,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+80:48:9F,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+80:7C:62,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+80:BE:AF,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+80:F5:AE,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+84:94:59,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+84:9A:40,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+88:DE:39,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+8C:22:D2,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+8C:E7:48,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+94:E1:AC,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+98:8B:0A,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+98:9D:E5,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+98:DF:82,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+98:F1:12,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A0:FF:0C,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A4:14:37,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A4:29:02,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A4:4B:D9,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A4:A4:59,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+A4:D5:C2,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+AC:B9:2F,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+AC:CB:51,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+B0:FF:0D,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+B4:A3:82,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+BC:29:78,Hikvision,Camera,Prama Hikvision India Private Limited
+BC:5E:33,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+BC:9B:5E,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+BC:AD:28,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+BC:BA:C2,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+C0:51:7E,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+C0:56:E3,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+C0:6D:ED,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+C4:2F:90,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+C8:A7:02,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+CC:13:F3,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+D4:E8:53,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+DC:07:F8,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+DC:D2:6A,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+E0:BA:AD,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+E0:CA:3C,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+E0:DF:13,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+E4:D5:8B,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+E8:A0:ED,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+EC:A9:71,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+EC:C8:9C,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+F8:4D:FC,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+FC:9F:FD,Hikvision,Camera,"Hangzhou Hikvision Digital Technology Co.,Ltd."
+08:53:B1,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+0C:A6:4C,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+20:BB:BC,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+34:C6:DD,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+38:F2:5D,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+54:D6:0D,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+58:8F:CF,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+64:24:4D,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+64:F2:FB,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+78:A6:A0,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+78:C1:AE,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+94:EC:13,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+AC:1C:26,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+EC:97:E0,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+F4:70:18,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+FC:24:22,Hikvision (Ezviz),Camera,"Hangzhou Ezviz Software Co.,Ltd."
+00:0A:13,Honeywell,Camera,Honeywell Video Systems
+00:1F:55,Honeywell,Camera,"Honeywell Security (China) Co., Ltd."
+D4:2D:C5,i-PRO,Camera,"i-PRO Co., Ltd."
+00:03:22,IDIS,Camera,"IDIS Co., Ltd."
+6C:27:C8:3,IDIS,Camera,IDIS Nederland BV
+00:50:1A,IQinVision,Camera,IQinVision
+00:1F:54,Lorex,Camera,Lorex Technology Inc.
+00:10:BE,March Networks,Camera,March Networks Corporation
+00:12:81,March Networks,Camera,March Networks S.p.A.
+10:DC:B6:5,Milesight,Camera,Milesight Taiwan
+1C:C3:16,Milesight,Camera,"Xiamen Milesight IoT Co., Ltd."
+24:E1:24,Milesight,Camera,"Xiamen Milesight IoT Co., Ltd."
+C0:BA:1F,Milesight,Camera,"Xiamen Milesight IoT Co., Ltd."
+00:03:C5,Mobotix,Camera,Mobotix AG
+00:11:35,Oncam,Camera,Grandeye Ltd
+00:80:F0,Panasonic (i-PRO),Camera,"Panasonic Communications Co., Ltd."
+00:04:7D,Pelco,Camera,Motorola Solutions Inc.
+EC:71:DB,Reolink,Camera,Reolink Innovation Limited
+8C:1F:64:B2:B,Rhombus,Camera,Rhombus Europe
+CC:47:BD,Rhombus,Camera,Rhombus Systems
+5C:F2:07,Speco,Camera,Speco Technologies
+3C:DA:6D,Tiandy,Camera,"Tiandy Technologies Co.,LTD"
+BC:51:6C,Tiandy,Camera,"Tiandy Technologies Co.,LTD"
+E4:E6:6C,Tiandy,Camera,"Tiandy Technologies Co.,LTD"
+14:BA:88,Uniview,Camera,"Zhejiang Uniview Technologies Co.,Ltd."
+48:EA:63,Uniview,Camera,"Zhejiang Uniview Technologies Co., Ltd."
+6C:F1:7E,Uniview,Camera,"Zhejiang Uniview Technologies Co.,Ltd."
+88:26:3F,Uniview,Camera,"Zhejiang Uniview Technologies Co.,Ltd."
+C4:79:05,Uniview,Camera,"Zhejiang Uniview Technologies Co.,Ltd."
+E0:A7:00,Verkada,Camera,Verkada Inc
+00:06:68,Vicon,Camera,Vicon Industries Inc.
+00:02:D1,Vivotek,Camera,"Vivotek, Inc."
+00:1B:54,Cisco,Network,"Cisco Systems, Inc"
+00:25:9C,Cisco,Network,"Cisco-Linksys, LLC"
+00:18:0A,Cisco Meraki,Network,Cisco Meraki
+00:84:1E,Cisco Meraki,Network,Cisco Meraki
+08:6A:0B,Cisco Meraki,Network,Cisco Meraki
+08:71:1C,Cisco Meraki,Network,Cisco Meraki
+08:F1:B3,Cisco Meraki,Network,Cisco Meraki
+0C:7B:C8,Cisco Meraki,Network,Cisco Meraki
+0C:8D:DB,Cisco Meraki,Network,Cisco Meraki
+0C:9A:AC,Cisco Meraki,Network,Cisco Meraki
+14:9F:43,Cisco Meraki,Network,Cisco Meraki
+18:E4:F3,Cisco Meraki,Network,Cisco Meraki
+1C:E5:87,Cisco Meraki,Network,Cisco Meraki
+2C:3F:0B,Cisco Meraki,Network,Cisco Meraki
+30:3B:49,Cisco Meraki,Network,Cisco Meraki
+34:56:FE,Cisco Meraki,Network,Cisco Meraki
+38:84:79,Cisco Meraki,Network,Cisco Meraki
+40:27:A8,Cisco Meraki,Network,Cisco Meraki
+48:70:D4,Cisco Meraki,Network,Cisco Meraki
+4C:C8:A1,Cisco Meraki,Network,Cisco Meraki
+5C:06:10,Cisco Meraki,Network,Cisco Meraki
+5C:57:9B,Cisco Meraki,Network,Cisco Meraki
+64:FF:06,Cisco Meraki,Network,Cisco Meraki
+68:3A:1E,Cisco Meraki,Network,Cisco Meraki
+68:49:92,Cisco Meraki,Network,Cisco Meraki
+6C:7D:B7,Cisco Meraki,Network,Cisco Meraki
+6C:7F:0C,Cisco Meraki,Network,Cisco Meraki
+6C:C3:B2,Cisco Meraki,Network,Cisco Meraki
+6C:DE:A9,Cisco Meraki,Network,Cisco Meraki
+6C:EF:BD,Cisco Meraki,Network,Cisco Meraki
+78:0F:81,Cisco Meraki,Network,Cisco Meraki
+88:15:44,Cisco Meraki,Network,Cisco Meraki
+8C:88:81,Cisco Meraki,Network,Cisco Meraki
+98:18:88,Cisco Meraki,Network,Cisco Meraki
+9C:E3:30,Cisco Meraki,Network,Cisco Meraki
+A0:4E:8D,Cisco Meraki,Network,Cisco Meraki
+A0:59:11,Cisco Meraki,Network,Cisco Meraki
+A8:46:9D,Cisco Meraki,Network,Cisco Meraki
+AC:17:C8,Cisco Meraki,Network,Cisco Meraki
+AC:69:CF,Cisco Meraki,Network,Cisco Meraki
+AC:BD:F7,Cisco Meraki,Network,Cisco Meraki
+AC:C3:E5,Cisco Meraki,Network,Cisco Meraki
+AC:D3:1D,Cisco Meraki,Network,Cisco Meraki
+B4:DF:91,Cisco Meraki,Network,Cisco Meraki
+B8:07:56,Cisco Meraki,Network,Cisco Meraki
+B8:AB:61,Cisco Meraki,Network,Cisco Meraki
+B8:B4:C9,Cisco Meraki,Network,Cisco Meraki
+BC:33:40,Cisco Meraki,Network,Cisco Meraki
+BC:B1:D3,Cisco Meraki,Network,Cisco Meraki
+BC:DB:09,Cisco Meraki,Network,Cisco Meraki
+C4:14:A2,Cisco Meraki,Network,Cisco Meraki
+C4:8B:A3,Cisco Meraki,Network,Cisco Meraki
+C4:D6:66,Cisco Meraki,Network,Cisco Meraki
+C8:63:40,Cisco Meraki,Network,Cisco Meraki
+CC:03:D9,Cisco Meraki,Network,Cisco Meraki
+CC:6E:2A,Cisco Meraki,Network,Cisco Meraki
+CC:9C:3E,Cisco Meraki,Network,Cisco Meraki
+D8:53:AD,Cisco Meraki,Network,Cisco Meraki
+DC:BB:FA,Cisco Meraki,Network,Cisco Meraki
+E0:55:3D,Cisco Meraki,Network,Cisco Meraki
+E0:CB:BC,Cisco Meraki,Network,Cisco Meraki
+E0:D3:B4,Cisco Meraki,Network,Cisco Meraki
+E4:55:A8,Cisco Meraki,Network,Cisco Meraki
+F8:9E:28,Cisco Meraki,Network,Cisco Meraki
+FC:94:2E,Cisco Meraki,Network,Cisco Meraki
+00:09:5B,Netgear,Network,Netgear
+00:0F:B5,Netgear,Network,Netgear
+00:14:6C,Netgear,Network,Netgear
+00:18:4D,Netgear,Network,Netgear
+00:1B:2F,Netgear,Network,Netgear
+00:1E:2A,Netgear,Network,Netgear
+00:1F:33,Netgear,Network,Netgear
+00:22:3F,Netgear,Network,Netgear
+00:24:B2,Netgear,Network,Netgear
+00:26:F2,Netgear,Network,Netgear
+00:8E:F2,Netgear,Network,Netgear
+04:A1:51,Netgear,Network,Netgear
+08:02:8E,Netgear,Network,Netgear
+08:36:C9,Netgear,Network,Netgear
+08:BD:43,Netgear,Network,Netgear
+10:0C:6B,Netgear,Network,Netgear
+10:0D:7F,Netgear,Network,Netgear
+10:DA:43,Netgear,Network,Netgear
+14:59:C0,Netgear,Network,Netgear
+20:0C:C8,Netgear,Network,Netgear
+20:4E:7F,Netgear,Network,Netgear
+20:E5:2A,Netgear,Network,Netgear
+28:80:88,Netgear,Network,Netgear
+28:94:01,Netgear,Network,Netgear
+28:C6:8E,Netgear,Network,Netgear
+2C:30:33,Netgear,Network,Netgear
+2C:B0:5D,Netgear,Network,Netgear
+30:46:9A,Netgear,Network,Netgear
+34:98:B5,Netgear,Network,Netgear
+38:94:ED,Netgear,Network,Netgear
+3C:37:86,Netgear,Network,Netgear
+40:5D:82,Netgear,Network,Netgear
+44:94:FC,Netgear,Network,Netgear
+44:A5:6E,Netgear,Network,Netgear
+4C:60:DE,Netgear,Network,Netgear
+50:4A:6E,Netgear,Network,Netgear
+50:6A:03,Netgear,Network,Netgear
+54:07:7D,Netgear,Network,Netgear
+6C:B0:CE,Netgear,Network,Netgear
+6C:CD:D6,Netgear,Network,Netgear
+74:44:01,Netgear,Network,Netgear
+78:D2:94,Netgear,Network,Netgear
+80:37:73,Netgear,Network,Netgear
+80:CC:9C,Netgear,Network,Netgear
+84:1B:5E,Netgear,Network,Netgear
+8C:3B:AD,Netgear,Network,Netgear
+8C:F6:7D,Netgear,Network,Netgear
+94:18:65,Netgear,Network,Netgear
+94:3B:22,Netgear,Network,Netgear
+94:A6:7E,Netgear,Network,Netgear
+9C:3D:CF,Netgear,Network,Netgear
+9C:C9:EB,Netgear,Network,Netgear
+9C:D3:6D,Netgear,Network,Netgear
+A0:04:60,Netgear,Network,Netgear
+A0:21:B7,Netgear,Network,Netgear
+A0:40:A0,Netgear,Network,Netgear
+A0:63:91,Netgear,Network,Netgear
+A4:2B:8C,Netgear,Network,Netgear
+B0:39:56,Netgear,Network,Netgear
+B0:7F:B9,Netgear,Network,Netgear
+B0:B9:8A,Netgear,Network,Netgear
+BC:A5:11,Netgear,Network,Netgear
+C0:3F:0E,Netgear,Network,Netgear
+C0:FF:D4,Netgear,Network,Netgear
+C4:04:15,Netgear,Network,Netgear
+C4:3D:C7,Netgear,Network,Netgear
+C8:10:2F,Netgear,Network,Netgear
+C8:9E:43,Netgear,Network,Netgear
+CC:40:D0,Netgear,Network,Netgear
+DC:EF:09,Netgear,Network,Netgear
+E0:46:9A,Netgear,Network,Netgear
+E0:46:EE,Netgear,Network,Netgear
+E0:91:F5,Netgear,Network,Netgear
+E0:C2:50,Netgear,Network,Netgear
+E4:F4:C6,Netgear,Network,Netgear
+E8:FC:AF,Netgear,Network,Netgear
+F8:73:94,Netgear,Network,Netgear
+00:0A:EB,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:14:78,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:19:E0,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:1D:0F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:21:27,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:23:CD,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:25:86,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:27:19,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+04:F9:F8,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+08:1F:71,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+08:57:00,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+0C:4B:54,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+0C:72:2C,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+0C:80:63,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+0C:82:68,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+10:FE:ED,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:75:90,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:86:92,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:CC:20,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:CF:92,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:D8:64,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+14:E6:E4,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+18:A6:F7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+18:D6:C7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+18:F2:2C,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+1C:3B:F3,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+1C:44:19,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+1C:FA:68,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+20:6B:E7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+20:DC:E6,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+24:5A:5F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+24:69:68,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+28:2C:B2,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+28:EE:52,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+2C:79:BE,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+30:B4:9E,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+30:B5:C2,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+30:FC:68,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+34:96:72,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+34:E8:94,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+34:F7:16,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+38:83:45,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+3C:06:A7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+3C:46:D8,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+3C:6A:48,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+3C:84:6A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+40:16:9F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+40:3F:8C,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+44:66:90,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+44:B3:2D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+48:0E:EC,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+48:5F:08,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+48:7D:2E,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+4C:10:D5,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+50:3E:AA,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+50:BD:5F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+50:C7:BF,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+50:D4:F7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+50:FA:84,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+54:75:95,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+54:A7:03,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+54:C8:0F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+54:E6:FC,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+58:41:20,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+5C:63:BF,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+5C:89:9A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+60:29:2B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+60:32:B1,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+60:3A:7C,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+60:A3:E3,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+60:E3:27,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+64:56:01,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+64:66:B3,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+64:6E:97,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+64:70:02,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+68:77:24,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+68:DD:B7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+68:FF:7B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+6C:B1:58,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+6C:E8:73,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+70:4F:57,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+74:05:A5,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+74:39:89,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+74:DA:88,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+74:EA:3A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+78:44:FD,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+78:60:5B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+78:A1:06,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+7C:8B:CA,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+7C:B5:9B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+80:89:17,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+80:8F:1D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+80:AE:54,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+80:EA:07,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+84:16:F9,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+84:B8:90,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+84:D8:1B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+88:25:93,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+88:99:86,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+8C:21:0A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+8C:A6:DF,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+90:9A:4A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+90:AE:1B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+90:F6:52,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+94:0C:6D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+94:D9:B3,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+98:48:27,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+98:97:CC,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+98:DA:C4,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+98:DE:D0,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+9C:21:6A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+9C:47:82,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+9C:A6:15,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+A0:F3:C1,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+A4:1A:3A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+A4:2B:B0,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+A8:15:4D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+A8:57:4E,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+AC:84:C6,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B0:48:7A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B0:4E:26,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B0:95:75,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B0:95:8E,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B0:BE:76,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+B8:F8:83,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+BC:46:99,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+BC:D1:77,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C0:25:E9,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C0:4A:00,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C0:61:18,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C0:C9:E3,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C0:E4:2D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C4:6E:1F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C4:71:54,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+C4:E9:84,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+CC:08:FB,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+CC:32:E5,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+CC:34:29,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D0:37:45,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D0:76:E7,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D0:C7:C0,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D4:01:6D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D4:6E:0E,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D8:07:B6,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D8:0D:17,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D8:15:0D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D8:47:32,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+D8:5D:4C,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+DC:00:77,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+DC:FE:18,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+E0:05:C5,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+E4:C3:2A,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+E4:D3:32,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+E8:94:F6,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+E8:DE:27,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+EC:08:6B,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+EC:17:2F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+EC:26:CA,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+EC:60:73,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+EC:88:8F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F0:F3:36,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:2A:7D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:6D:2F,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:83:CD,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:84:8D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:EC:38,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F4:F2:6D,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:1A:67,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:6F:B0,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:8C:21,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:C9:03,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:CE:21,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+F8:D1:11,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+FC:D7:33,TP-Link,Network,"Tp-Link Technologies Co.,Ltd."
+00:15:6D,Ubiquiti,Network,Ubiquiti Inc
+00:27:22,Ubiquiti,Network,Ubiquiti Inc
+00:50:C2:B0:4,Ubiquiti,Network,Ubiquiti Inc
+04:18:D6,Ubiquiti,Network,Ubiquiti Inc
+0C:EA:14,Ubiquiti,Network,Ubiquiti Inc
+18:E8:29,Ubiquiti,Network,Ubiquiti Inc
+1C:0B:8B,Ubiquiti,Network,Ubiquiti Inc
+1C:6A:1B,Ubiquiti,Network,Ubiquiti Inc
+24:5A:4C,Ubiquiti,Network,Ubiquiti Inc
+24:A4:3C,Ubiquiti,Network,Ubiquiti Inc
+28:70:4E,Ubiquiti,Network,Ubiquiti Inc
+2C:E5:BD,Ubiquiti,Network,Ubiquiti Inc
+44:D9:E7,Ubiquiti,Network,Ubiquiti Inc
+58:D6:1F,Ubiquiti,Network,Ubiquiti Inc
+60:22:32,Ubiquiti,Network,Ubiquiti Inc
+68:2E:3C,Ubiquiti,Network,Ubiquiti Inc
+68:72:51,Ubiquiti,Network,Ubiquiti Inc
+68:D7:9A,Ubiquiti,Network,Ubiquiti Inc
+6C:63:F8,Ubiquiti,Network,Ubiquiti Inc
+70:A7:41,Ubiquiti,Network,Ubiquiti Inc
+74:83:C2,Ubiquiti,Network,Ubiquiti Inc
+74:AC:B9,Ubiquiti,Network,Ubiquiti Inc
+74:F9:2C,Ubiquiti,Network,Ubiquiti Inc
+74:FA:29,Ubiquiti,Network,Ubiquiti Inc
+78:45:58,Ubiquiti,Network,Ubiquiti Inc
+78:8A:20,Ubiquiti,Network,Ubiquiti Inc
+80:2A:A8,Ubiquiti,Network,Ubiquiti Inc
+84:78:48,Ubiquiti,Network,Ubiquiti Inc
+8C:30:66,Ubiquiti,Network,Ubiquiti Inc
+8C:ED:E1,Ubiquiti,Network,Ubiquiti Inc
+90:41:B2,Ubiquiti,Network,Ubiquiti Inc
+94:2A:6F,Ubiquiti,Network,Ubiquiti Inc
+9C:05:D6,Ubiquiti,Network,Ubiquiti Inc
+A4:F8:FF,Ubiquiti,Network,Ubiquiti Inc
+A8:9C:6C,Ubiquiti,Network,Ubiquiti Inc
+AC:8B:A9,Ubiquiti,Network,Ubiquiti Inc
+B4:FB:E4,Ubiquiti,Network,Ubiquiti Inc
+CC:35:D9,Ubiquiti,Network,Ubiquiti Inc
+D0:21:F9,Ubiquiti,Network,Ubiquiti Inc
+D4:89:C1,Ubiquiti,Network,Ubiquiti Inc
+D8:B3:70,Ubiquiti,Network,Ubiquiti Inc
+D8:C2:62,Ubiquiti,Network,Ubiquiti Inc
+DC:9F:DB,Ubiquiti,Network,Ubiquiti Inc
+E0:63:DA,Ubiquiti,Network,Ubiquiti Inc
+E4:38:83,Ubiquiti,Network,Ubiquiti Inc
+F0:9F:C2,Ubiquiti,Network,Ubiquiti Inc
+F4:92:BF,Ubiquiti,Network,Ubiquiti Inc
+F4:E2:C6,Ubiquiti,Network,Ubiquiti Inc
+FC:EC:DA,Ubiquiti,Network,Ubiquiti Inc
+D8:30:62,Apple,Computer,"Apple, Inc."
+F0:18:98,Apple,Computer,"Apple, Inc."
+F8:59:71,Intel,Computer,Intel Corporate
+BC:83:85,Microsoft,Computer,Microsoft Corporation
+28:CD:C1,Raspberry Pi,Computer,Raspberry Pi Trading Ltd
+2C:CF:67,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd
+3A:35:41,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd
+88:A2:9E,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd
+8C:1F:64:34:A,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd
+98:FE:54,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd
+B8:27:EB,Raspberry Pi,Computer,Raspberry Pi Foundation
+D8:3A:DD,Raspberry Pi,Computer,Raspberry Pi Trading Ltd
+DC:A6:32,Raspberry Pi,Computer,Raspberry Pi Trading Ltd
+E4:5F:01,Raspberry Pi,Computer,Raspberry Pi Trading Ltd
+F0:40:AF:9,Raspberry Pi,Computer,Raspberry Pi (Trading) Ltd

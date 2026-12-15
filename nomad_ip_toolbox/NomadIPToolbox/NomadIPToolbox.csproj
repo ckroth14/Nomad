@@ -8,7 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- To release a new version, change only this line.
          The exe name, title and scheduled task follow the major number. -->
-    <Version>4.2.0</Version>
+    <Version>4.3.5</Version>
+    <!-- Keep the git hash out of the version shown in About. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <MajorVersion>$([System.Version]::Parse('$(Version)').Major)</MajorVersion>
     <AssemblyName>nomad.ip ToolBox v$(MajorVersion)</AssemblyName>
     <RootNamespace>NomadIPUtility</RootNamespace>
@@ -20,6 +22,11 @@
 
   <ItemGroup>
     <Content Include="logo-icon.ico" />
+  </ItemGroup>
+
+  <!-- MAC vendor list, shared with the Nomad View app. Edit shared/oui/vendors.csv. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\shared\oui\vendors.csv" LogicalName="NomadIPUtility.vendors.csv" />
   </ItemGroup>
 
   <ItemGroup>
