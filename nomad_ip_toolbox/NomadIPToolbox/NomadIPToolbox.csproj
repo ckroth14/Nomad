@@ -8,7 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- To release a new version, change only this line.
          The exe name, title and scheduled task follow the major number. -->
-    <Version>4.3.2</Version>
+    <Version>4.3.3</Version>
+    <!-- Keep the git hash out of the version shown in About. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <MajorVersion>$([System.Version]::Parse('$(Version)').Major)</MajorVersion>
     <AssemblyName>nomad.ip ToolBox v$(MajorVersion)</AssemblyName>
     <RootNamespace>NomadIPUtility</RootNamespace>

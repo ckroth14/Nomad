@@ -1616,6 +1616,9 @@ namespace NomadIPUtility
     {
         private readonly Label lblName = new Label();
         private readonly Label lblVersion = new Label();
+
+        // ProductVersion can carry "+<git hash>"; show only the plain number.
+        private static string ShortVersion => Application.ProductVersion.Split('+')[0];
         private readonly Label lblBuild = new Label();
         private readonly LinkLabel lnkWebsite = new LinkLabel();
         private readonly LinkLabel lnkEmail = new LinkLabel();
@@ -1662,7 +1665,7 @@ namespace NomadIPUtility
             Controls.Add(lblName);
             lblName.Left = (ClientSize.Width - lblName.PreferredWidth) / 2;
 
-            lblVersion.Text = "Version " + Application.ProductVersion;
+            lblVersion.Text = "Version " + ShortVersion;
             lblVersion.AutoSize = true;
             lblVersion.Top = 185;
             Controls.Add(lblVersion);
@@ -1704,7 +1707,7 @@ namespace NomadIPUtility
                 {
                     Process.Start(new ProcessStartInfo
                     {
-                        FileName = "mailto:info@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + Application.ProductVersion,
+                        FileName = "mailto:info@nomadtools.us?subject=nomad.ip ToolBox Feedback v" + ShortVersion,
                         UseShellExecute = true
                     });
                 }
