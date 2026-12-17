@@ -309,6 +309,47 @@ namespace NomadIPUtility
             return bmp.Clone(new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1), bmp.PixelFormat);
         }
 
+        // A small green dot + "Connected" marks the adapter with a live link,
+        // so it's easy to see when the selected one isn't it.
+        private static readonly Color LinkGreen = Color.FromArgb(0, 150, 60);
+
+        private void DrawAdapterItem(object? sender, DrawItemEventArgs e)
+        {
+            e.DrawBackground();
+            if (e.Index < 0 || e.Index >= cbAdapters.Items.Count) return;
+            if (cbAdapters.Items[e.Index] is not AdapterItem item) return;
+
+            bool highlighted = (e.State & DrawItemState.Selected) != 0 &&
+                               (e.State & DrawItemState.ComboBoxEdit) == 0;
+            Color textColor = highlighted ? SystemColors.HighlightText : SystemColors.ControlText;
+            Color statusColor = highlighted ? SystemColors.HighlightText
+                              : item.IsConnected ? LinkGreen : SystemColors.GrayText;
+            var font = e.Font ?? Font;
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+
+            int dot = 8;
+            var dotRect = new Rectangle(e.Bounds.Left + 4, e.Bounds.Top + (e.Bounds.Height - dot) / 2, dot, dot);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            if (item.IsConnected)
+                using (var br = new SolidBrush(highlighted ? textColor : LinkGreen)) e.Graphics.FillEllipse(br, dotRect);
+            else
+                using (var pen = new Pen(statusColor)) e.Graphics.DrawEllipse(pen, dotRect);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
+
+            string status = item.IsConnected ? "Connected"
+                          : item.Status.Length > 0 ? char.ToUpper(item.Status[0]) + item.Status.Substring(1) : "";
+            int statusW = TextRenderer.MeasureText(e.Graphics, status, font, Size.Empty, flags).Width;
+            int left = dotRect.Right + 5;
+            int nameW = Math.Max(0, e.Bounds.Right - left - statusW - 8);
+
+            TextRenderer.DrawText(e.Graphics, item.Name, font, new Rectangle(left, e.Bounds.Top, nameW, e.Bounds.Height),
+                textColor, flags | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(e.Graphics, status, font,
+                new Rectangle(e.Bounds.Right - statusW - 4, e.Bounds.Top, statusW, e.Bounds.Height), statusColor, flags);
+
+            e.DrawFocusRectangle();
+        }
+
         private void BuildNetworkStatus()
         {
             gbStatus.Text = "NETWORK STATUS";
@@ -327,6 +368,9 @@ namespace NomadIPUtility
             cbAdapters.SetBounds(boxLeft, y, IpBoxW, 24);
             cbAdapters.DropDownStyle = ComboBoxStyle.DropDownList;
             cbAdapters.SelectedIndexChanged += (_, __) => RefreshNetworkStatus(log: !suppressAdapterRefreshLog);
+            cbAdapters.DrawMode = DrawMode.OwnerDrawFixed;
+            cbAdapters.DrawItem += DrawAdapterItem;
+            cbAdapters.DropDownWidth = 260;
             gbStatus.Controls.Add(cbAdapters);
 
             btnDhcp.Text = "Set DHCP";
