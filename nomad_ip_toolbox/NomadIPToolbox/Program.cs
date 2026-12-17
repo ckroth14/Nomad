@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -124,6 +126,7 @@ namespace NomadIPUtility
         private readonly ContextMenuStrip ctxHeader = new ContextMenuStrip();
         private readonly ToolStripMenuItem miTopMost = new ToolStripMenuItem("Always on Top");
         private readonly ToolStripMenuItem miAbout = new ToolStripMenuItem("About nomad.ip ToolBox");
+        private readonly ToolStripMenuItem miResetAll = new ToolStripMenuItem("Reset all adapters to DHCP");
 
         // ---------- Groups ----------
         private readonly GroupBox gbStatus = new GroupBox();
@@ -270,7 +273,10 @@ namespace NomadIPUtility
                 }
             };
 
+            miResetAll.Click += (_, __) => ResetAllToDhcp();
+
             ctxHeader.Items.Add(miTopMost);
+            ctxHeader.Items.Add(miResetAll);
             ctxHeader.Items.Add(new ToolStripSeparator());
             ctxHeader.Items.Add(miAbout);
 
@@ -303,6 +309,47 @@ namespace NomadIPUtility
             return bmp.Clone(new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1), bmp.PixelFormat);
         }
 
+        // A small green dot + "Connected" marks the adapter with a live link,
+        // so it's easy to see when the selected one isn't it.
+        private static readonly Color LinkGreen = Color.FromArgb(0, 150, 60);
+
+        private void DrawAdapterItem(object? sender, DrawItemEventArgs e)
+        {
+            e.DrawBackground();
+            if (e.Index < 0 || e.Index >= cbAdapters.Items.Count) return;
+            if (cbAdapters.Items[e.Index] is not AdapterItem item) return;
+
+            bool highlighted = (e.State & DrawItemState.Selected) != 0 &&
+                               (e.State & DrawItemState.ComboBoxEdit) == 0;
+            Color textColor = highlighted ? SystemColors.HighlightText : SystemColors.ControlText;
+            Color statusColor = highlighted ? SystemColors.HighlightText
+                              : item.IsConnected ? LinkGreen : SystemColors.GrayText;
+            var font = e.Font ?? Font;
+            var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
+
+            int dot = 8;
+            var dotRect = new Rectangle(e.Bounds.Left + 4, e.Bounds.Top + (e.Bounds.Height - dot) / 2, dot, dot);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            if (item.IsConnected)
+                using (var br = new SolidBrush(highlighted ? textColor : LinkGreen)) e.Graphics.FillEllipse(br, dotRect);
+            else
+                using (var pen = new Pen(statusColor)) e.Graphics.DrawEllipse(pen, dotRect);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
+
+            string status = item.IsConnected ? "Connected"
+                          : item.Status.Length > 0 ? char.ToUpper(item.Status[0]) + item.Status.Substring(1) : "";
+            int statusW = TextRenderer.MeasureText(e.Graphics, status, font, Size.Empty, flags).Width;
+            int left = dotRect.Right + 5;
+            int nameW = Math.Max(0, e.Bounds.Right - left - statusW - 8);
+
+            TextRenderer.DrawText(e.Graphics, item.Name, font, new Rectangle(left, e.Bounds.Top, nameW, e.Bounds.Height),
+                textColor, flags | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(e.Graphics, status, font,
+                new Rectangle(e.Bounds.Right - statusW - 4, e.Bounds.Top, statusW, e.Bounds.Height), statusColor, flags);
+
+            e.DrawFocusRectangle();
+        }
+
         private void BuildNetworkStatus()
         {
             gbStatus.Text = "NETWORK STATUS";
@@ -321,6 +368,9 @@ namespace NomadIPUtility
             cbAdapters.SetBounds(boxLeft, y, IpBoxW, 24);
             cbAdapters.DropDownStyle = ComboBoxStyle.DropDownList;
             cbAdapters.SelectedIndexChanged += (_, __) => RefreshNetworkStatus(log: !suppressAdapterRefreshLog);
+            cbAdapters.DrawMode = DrawMode.OwnerDrawFixed;
+            cbAdapters.DrawItem += DrawAdapterItem;
+            cbAdapters.DropDownWidth = 260;
             gbStatus.Controls.Add(cbAdapters);
 
             btnDhcp.Text = "Set DHCP";
@@ -949,6 +999,158 @@ namespace NomadIPUtility
             return $"{parts[0]}.{parts[1]}.{parts[2]}.1";
         }
 
+        // ========================= STATIC IP CLEANUP =========================
+        // A static IP left on another adapter (often one that is unplugged or
+        // not in the list, so ipconfig doesn't show it) can grab traffic for
+        // that subnet. These helpers find those adapters and put them back
+        // on DHCP.
+
+        private static readonly string[] KeepStaticWords =
+        {
+            "hyper-v","vethernet","vmware","virtualbox","vpn","wireguard","tailscale",
+            "wintun","zerotier","fortinet","anyconnect","loopback","tunnel","npcap"
+        };
+
+        private sealed class StaticAdapter
+        {
+            public string Name = "";
+            public string Id = "";
+            public List<(IPAddress Ip, IPAddress Mask)> Addresses = new List<(IPAddress, IPAddress)>();
+            public string IpText => string.Join(", ", Addresses.Select(a => a.Ip.ToString()));
+        }
+
+        // Every Ethernet / Wi-Fi adapter that has DHCP turned off, listed or not.
+        private static List<StaticAdapter> GetStaticAdapters()
+        {
+            var list = new List<StaticAdapter>();
+            NetworkInterface[] all;
+            try { all = NetworkInterface.GetAllNetworkInterfaces(); }
+            catch { return list; }
+
+            foreach (var ni in all)
+            {
+                try
+                {
+                    if (!AllowedAdapterTypes.Contains(ni.NetworkInterfaceType)) continue;
+                    string name = ni.Name ?? "";
+                    if (name.Length == 0 || name.Contains("*")) continue;
+                    string text = (name + " " + (ni.Description ?? "")).ToLowerInvariant();
+                    if (KeepStaticWords.Any(text.Contains)) continue;
+
+                    var props = ni.GetIPProperties();
+                    var v4 = props.GetIPv4Properties();
+                    if (v4 == null || v4.IsDhcpEnabled) continue;
+
+                    var item = new StaticAdapter { Name = name, Id = ni.Id ?? "" };
+                    foreach (var ua in props.UnicastAddresses)
+                    {
+                        if (ua.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+                        if (ua.Address.ToString().StartsWith("169.254.")) continue;
+                        item.Addresses.Add((ua.Address, ua.IPv4Mask ?? IPAddress.Parse("255.255.255.0")));
+                    }
+                    list.Add(item);
+                }
+                catch
+                {
+                }
+            }
+            return list;
+        }
+
+        private static bool SameSubnet(IPAddress a, IPAddress b, IPAddress mask)
+        {
+            byte[] x = a.GetAddressBytes(), y = b.GetAddressBytes(), m = mask.GetAddressBytes();
+            if (x.Length != 4 || y.Length != 4 || m.Length != 4) return false;
+            for (int i = 0; i < 4; i++)
+                if ((x[i] & m[i]) != (y[i] & m[i])) return false;
+            return true;
+        }
+
+        private void SetAdapterDhcp(string name)
+        {
+            RunNetsh($"interface ip set address name=\"{name}\" source=dhcp");
+            RunNetsh($"interface ip set dns name=\"{name}\" source=dhcp");
+        }
+
+        private void RefreshAfterNetsh(int delayMs)
+        {
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                Thread.Sleep(delayMs);
+                BeginInvoke(new Action(() =>
+                {
+                    LoadAdapters(keepSelection: true);
+                    RefreshNetworkStatus(true);
+                }));
+            });
+        }
+
+        private void ResetAllToDhcp()
+        {
+            var statics = GetStaticAdapters();
+            if (statics.Count == 0)
+            {
+                Log("Reset all: every adapter is already on DHCP.");
+                MessageBox.Show(this, "All adapters are already on DHCP.", "Reset all adapters",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string lines = string.Join("\n", statics.Select(a =>
+                a.Addresses.Count > 0 ? $"  {a.Name}  ({a.IpText})" : $"  {a.Name}"));
+
+            var answer = MessageBox.Show(this,
+                $"Set these adapters back to DHCP?\n\n{lines}",
+                "Reset all adapters", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+            if (answer != DialogResult.OK) return;
+
+            UseWaitCursor = true;
+            foreach (var a in statics)
+            {
+                Log($"DHCP requested: {a.Name}");
+                SetAdapterDhcp(a.Name);
+            }
+            UseWaitCursor = false;
+
+            Log($"Reset all: {statics.Count} adapter(s) set to DHCP.");
+            RefreshAfterNetsh(1200);
+        }
+
+        // Before a static IP goes on, look for another adapter already on
+        // that subnet. Returns false if the user cancels.
+        private bool CheckSubnetConflict(string targetName, string ip, string mask)
+        {
+            if (!IPAddress.TryParse(ip, out var newIp) || !IPAddress.TryParse(mask, out var newMask))
+                return true;
+
+            var clashes = GetStaticAdapters()
+                .Where(a => !string.Equals(a.Name, targetName, StringComparison.OrdinalIgnoreCase))
+                .Where(a => a.Addresses.Any(x => SameSubnet(x.Ip, newIp, newMask) || SameSubnet(x.Ip, newIp, x.Mask)))
+                .ToList();
+            if (clashes.Count == 0) return true;
+
+            foreach (var c in clashes)
+                Log($"Warning: {c.Name} already has {c.IpText} on this subnet.");
+
+            string names = string.Join("\n", clashes.Select(c => $"  {c.Name}  ({c.IpText})"));
+            var answer = MessageBox.Show(this,
+                $"Another adapter is already on this subnet:\n\n{names}\n\n" +
+                "This can block traffic. Set it to DHCP first?\n\n" +
+                "Yes = fix and apply    No = apply anyway",
+                "Subnet in use", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+
+            if (answer == DialogResult.Cancel) return false;
+            if (answer == DialogResult.Yes)
+            {
+                foreach (var c in clashes)
+                {
+                    Log($"DHCP requested: {c.Name}");
+                    SetAdapterDhcp(c.Name);
+                }
+            }
+            return true;
+        }
+
         // ========================= NETSH =========================
         private void SetDhcp()
         {
@@ -1011,6 +1213,12 @@ namespace NomadIPUtility
                 if (!string.IsNullOrWhiteSpace(tbStaticMask.Text)) mask = tbStaticMask.Text.Trim();
                 if (!string.IsNullOrWhiteSpace(tbStaticGW.Text)) gw = tbStaticGW.Text.Trim();
                 if (!string.IsNullOrWhiteSpace(tbDNS.Text)) dns = tbDNS.Text.Trim();
+            }
+
+            if (!CheckSubnetConflict(name, ip, mask))
+            {
+                Log("Apply: cancelled.");
+                return;
             }
 
             Log($"Static requested: {name} ip={ip} mask={mask} gw={gw} dns={dns}");
